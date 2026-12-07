@@ -549,6 +549,11 @@ class FacebookAppViewModel(
         updateUxPrefAsync { it.copy(themeMode = safe) }
     }
 
+    fun setAppLanguage(langCode: String) {
+        val safe = if (langCode in setOf("auto", "vi", "en", "ja", "ko", "zh")) langCode else "auto"
+        updateUxPrefAsync { it.copy(appLanguage = safe) }
+    }
+
     fun setTextZoomPercent(percent: Int) =
         updateUxPrefAsync { it.copy(textZoomPercent = percent.coerceIn(90, 120)) }
 

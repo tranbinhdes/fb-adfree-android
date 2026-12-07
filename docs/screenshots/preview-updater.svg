@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 720" width="360" height="720">
+  <rect width="360" height="720" rx="34" fill="#121314" stroke="#3E4042" stroke-width="3"/>
+  <!-- Update Dialog Centered -->
+  <rect x="24" y="130" width="312" height="456" rx="22" fill="#242526" stroke="#3E4042" stroke-width="1.2"/>
+
+  <!-- Dialog Header -->
+  <circle cx="58" cy="172" r="18" fill="#1877F2" fill-opacity="0.2"/>
+  <text x="58" y="178" text-anchor="middle" font-size="18" fill="#4599FF">🔄</text>
+  <text x="86" y="168" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#E4E6EB">Có bản cập nhật mới!</text>
+  <text x="86" y="186" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#2ECC71">v4.0.0 → v4.1.0 · 2.16 MB</text>
+
+  <!-- Release Notes Box -->
+  <rect x="40" y="208" width="280" height="148" rx="12" fill="#3A3B3C"/>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#E4E6EB">
+    <text x="54" y="232" font-weight="700">✨ FB AdFree v4.1.0:</text>
+    <text x="54" y="254" fill="#D0D4DC">• Hỗ trợ 6 ngôn ngữ giao diện (VI, EN,</text>
+    <text x="64" y="272" fill="#D0D4DC">日本語, 한국어, 中文, Tự động)</text>
+    <text x="54" y="294" fill="#D0D4DC">• Dịch tự động theo ngôn ngữ đang chọn</text>
+    <text x="54" y="316" fill="#D0D4DC">• Giao diện đồng nhất 100% Facebook</text>
+    <text x="54" y="338" fill="#D0D4DC">• Tự động cập nhật qua GitHub Releases</text>
+  </g>
+
+  <!-- Language Picker Preview -->
+  <text x="40" y="384" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#E4E6EB">🌐 Đa ngôn ngữ (Multi-Language)</text>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" text-anchor="middle">
+    <rect x="40" y="396" width="88" height="28" rx="14" fill="#4599FF"/>
+    <text x="84" y="414" fill="#FFFFFF">Tiếng Việt</text>
+    <rect x="136" y="396" width="88" height="28" rx="14" fill="#3A3B3C"/>
+    <text x="180" y="414" fill="#E4E6EB">English</text>
+    <rect x="232" y="396" width="88" height="28" rx="14" fill="#3A3B3C"/>
+    <text x="276" y="414" fill="#E4E6EB">日本語</text>
+    <rect x="40" y="432" width="88" height="28" rx="14" fill="#3A3B3C"/>
+    <text x="84" y="450" fill="#E4E6EB">한국어</text>
+    <rect x="136" y="432" width="88" height="28" rx="14" fill="#3A3B3C"/>
+    <text x="180" y="450" fill="#E4E6EB">中文</text>
+    <rect x="232" y="432" width="88" height="28" rx="14" fill="#3A3B3C"/>
+    <text x="276" y="450" fill="#E4E6EB">Tự động</text>
+  </g>
+
+  <!-- Download Progress -->
+  <rect x="40" y="480" width="280" height="7" rx="3.5" fill="#3A3B3C"/>
+  <rect x="40" y="480" width="224" height="7" rx="3.5" fill="#4599FF"/>
+  <text x="40" y="504" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#B0B3B8">Đang tải từ GitHub... 80%</text>
+
+  <!-- Action buttons -->
+  <rect x="40" y="526" width="134" height="38" rx="10" fill="none" stroke="#3E4042" stroke-width="1.2"/>
+  <text x="107" y="550" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#E4E6EB">Để sau</text>
+  <rect x="186" y="526" width="134" height="38" rx="10" fill="#1877F2"/>
+  <text x="253" y="550" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">Cập nhật ngay</text>
+
+  <text x="180" y="694" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#8A8D91">100% Miễn phí · Tự động cập nhật GitHub</text>
+</svg>

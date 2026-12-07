@@ -509,4 +509,20 @@ class HybridEngineTest {
         assertEquals(2345678L, parsed?.apkSizeBytes)
         assertEquals(null, GitHubAppUpdater.parseLatestReleaseJson(sampleJson, "4.1.0"))
     }
+
+    @Test
+    fun appLanguageResolverSupportsAllSixLanguagesAndMultiTargetTranslation() {
+        assertEquals("vi", com.fb.adfree.ui.AppLanguageResolver.resolveEffectiveCode("vi"))
+        assertEquals("en", com.fb.adfree.ui.AppLanguageResolver.resolveEffectiveCode("en"))
+        assertEquals("ja", com.fb.adfree.ui.AppLanguageResolver.resolveEffectiveCode("ja"))
+        assertEquals("ko", com.fb.adfree.ui.AppLanguageResolver.resolveEffectiveCode("ko"))
+        assertEquals("zh", com.fb.adfree.ui.AppLanguageResolver.resolveEffectiveCode("zh"))
+        assertEquals("Home", com.fb.adfree.ui.AppLanguageResolver.stringsFor("en").homeBtn)
+        assertEquals("Trang chủ", com.fb.adfree.ui.AppLanguageResolver.stringsFor("vi").homeBtn)
+        assertEquals("ホーム", com.fb.adfree.ui.AppLanguageResolver.stringsFor("ja").homeBtn)
+
+        val enTargetJson = """[[["Hello world","Xin chào thế giới",null,null,1]],null,"vi"]"""
+        assertEquals("Hello world", FacebookTranslatorHelper.parseTranslateResponse(enTargetJson, "en"))
+        assertEquals(null, FacebookTranslatorHelper.parseTranslateResponse(enTargetJson, "vi"))
+    }
 }

@@ -12,8 +12,8 @@ android {
         applicationId = "com.fb.adfree"
         minSdk = 26
         targetSdk = 35
-        versionCode = 32
-        versionName = "4.0.0"
+        versionCode = 33
+        versionName = "4.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

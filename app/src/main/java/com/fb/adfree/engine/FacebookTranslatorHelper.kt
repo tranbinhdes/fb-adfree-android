@@ -26,16 +26,24 @@ object FacebookTranslatorHelper {
             .build()
     }
 
-    fun translateToVietnamese(rawText: String): String? {
+    fun translateToVietnamese(rawText: String): String? = translateToLanguage(rawText, "vi")
+
+    fun translateToLanguage(rawText: String, targetLang: String = "vi"): String? {
         val clean = rawText.trim().take(700)
         if (clean.length < 4) return null
+        val tl = when (targetLang.trim().lowercase()) {
+            "vi", "en", "ja", "ko" -> targetLang.trim().lowercase()
+            "zh" -> "zh-CN"
+            else -> "vi"
+        }
+        val cacheKey = "$tl:$clean"
 
         synchronized(cache) {
-            cache.get(clean)?.let { return it }
+            cache.get(cacheKey)?.let { return it }
         }
 
         val encoded = runCatching { URLEncoder.encode(clean, "UTF-8") }.getOrNull() ?: return null
-        val url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=vi&dt=t&q=$encoded"
+        val url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=$tl&dt=t&q=$encoded"
         val body = runCatching {
             val req = Request.Builder()
                 .url(url)
@@ -47,20 +55,21 @@ object FacebookTranslatorHelper {
         }.getOrDefault("")
 
         if (body.isBlank()) return null
-        val translated = parseTranslateResponse(body) ?: return null
+        val translated = parseTranslateResponse(body, tl) ?: return null
         if (translated.equals(clean, ignoreCase = true)) return null
 
         synchronized(cache) {
-            cache.put(clean, translated)
+            cache.put(cacheKey, translated)
         }
         return translated
     }
 
-    internal fun parseTranslateResponse(jsonBody: String): String? {
+    internal fun parseTranslateResponse(jsonBody: String, targetLang: String = "vi"): String? {
         return runCatching {
             val root = JSONArray(jsonBody)
             val detectedLang = root.optString(2).lowercase()
-            if (detectedLang == "vi") return null
+            val normalizedTarget = targetLang.lowercase().substringBefore("-")
+            if (detectedLang.substringBefore("-") == normalizedTarget) return null
             val segments = root.optJSONArray(0) ?: return null
             val sb = StringBuilder()
             for (i in 0 until segments.length()) {

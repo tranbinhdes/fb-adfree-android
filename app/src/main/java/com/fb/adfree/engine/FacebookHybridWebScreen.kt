@@ -135,6 +135,8 @@ import com.fb.adfree.network.MetaLinkPolicy
 import com.fb.adfree.network.MetaRequestPolicy
 import com.fb.adfree.network.NavigationDecision
 import com.fb.adfree.ui.AccountSwitcherDialog
+import com.fb.adfree.ui.AppLanguageResolver
+import com.fb.adfree.ui.AppStrings
 import com.fb.adfree.ui.FacebookAppViewModel
 import com.fb.adfree.ui.theme.FbColors
 import com.fb.adfree.ui.theme.FbSpacing
@@ -238,6 +240,9 @@ fun FacebookHybridWebScreen(
     }
     val uiPalette = remember(isDarkUi) {
         hybridUiPalette(isDark = isDarkUi)
+    }
+    val strings = remember(uxPrefs.appLanguage) {
+        AppLanguageResolver.stringsFor(uxPrefs.appLanguage)
     }
     var isFirstPaintReady by remember { mutableStateOf(false) }
     var lastBackToExitTimestampMs by remember { mutableLongStateOf(0L) }
@@ -485,8 +490,9 @@ fun FacebookHybridWebScreen(
             },
             onTranslateRequestCallback = { nodeId, rawText ->
                 if (!viewModel.uxPrefs.value.autoTranslateAllLanguages) return@FbAiJavascriptBridge
+                val targetLang = AppLanguageResolver.resolveEffectiveCode(viewModel.uxPrefs.value.appLanguage)
                 coroutineScope.launch(Dispatchers.IO) {
-                    val translated = FacebookTranslatorHelper.translateToVietnamese(rawText) ?: return@launch
+                    val translated = FacebookTranslatorHelper.translateToLanguage(rawText, targetLang) ?: return@launch
                     val safeId = JSONObject.quote(nodeId)
                     val safeTr = JSONObject.quote(translated)
                     mainHandler.post {
@@ -1089,6 +1095,7 @@ fun FacebookHybridWebScreen(
                 viewedHistoryCount = viewedHistory.size,
                 isMessengerOverride = isMessengerOverride,
                 palette = uiPalette,
+                strings = strings,
                 onDismiss = { isToolsMenuExpanded = false },
                 onScrollToTop = {
                     isToolsMenuExpanded = false
@@ -1219,7 +1226,7 @@ fun FacebookHybridWebScreen(
                     isToolsMenuExpanded = false
                     if (isCheckingUpdate) return@QuickToolsExpandedOverlay
                     isCheckingUpdate = true
-                    Toast.makeText(context, "Đang kiểm tra bản cập nhật mới trên GitHub...", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, strings.checkingUpdateToast, Toast.LENGTH_SHORT).show()
                     coroutineScope.launch {
                         val found = GitHubAppUpdater.checkForUpdate(
                             context = context,
@@ -1232,7 +1239,7 @@ fun FacebookHybridWebScreen(
                         } else {
                             Toast.makeText(
                                 context,
-                                "Bạn đang dùng phiên bản mới nhất (v${BuildConfig.VERSION_NAME})",
+                                strings.latestVersionToast(BuildConfig.VERSION_NAME),
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
@@ -1302,6 +1309,8 @@ fun FacebookHybridWebScreen(
                 stats = adShieldStats,
                 uxPrefs = uxPrefs,
                 palette = uiPalette,
+                strings = strings,
+                onSelectLanguage = viewModel::setAppLanguage,
                 onToggleStickyNavbar = viewModel::setStickyFacebookNavbar,
                 onToggleHideSuggested = viewModel::setHideSuggestedPosts,
                 onToggleHidePymk = viewModel::setHidePeopleYouMayKnow,
@@ -1349,6 +1358,7 @@ fun FacebookHybridWebScreen(
         if (showAboutDialog) {
             AboutAndDisclaimerDialog(
                 palette = uiPalette,
+                strings = strings,
                 onDismiss = { showAboutDialog = false }
             )
         }
@@ -1376,6 +1386,7 @@ fun FacebookHybridWebScreen(
                 isDownloading = isDownloadingUpdate,
                 downloadProgress = downloadUpdateProgress,
                 palette = uiPalette,
+                strings = strings,
                 onStartUpdate = {
                     if (isDownloadingUpdate) return@AppUpdateDialog
                     isDownloadingUpdate = true
@@ -1397,7 +1408,7 @@ fun FacebookHybridWebScreen(
                         } else {
                             Toast.makeText(
                                 context,
-                                "Tải bản cập nhật thất bại, vui lòng thử lại sau",
+                                strings.updateFailedToast,
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
@@ -1413,6 +1424,7 @@ fun FacebookHybridWebScreen(
 
         if (isScreenOffAudioMode) {
             ScreenOffAudioOverlay(
+                hintText = strings.screenOffHint,
                 onExit = {
                     isScreenOffAudioMode = false
                     ScreenOffMediaService.stop(context)
@@ -1550,6 +1562,7 @@ private fun QuickToolsExpandedOverlay(
     viewedHistoryCount: Int,
     isMessengerOverride: Boolean,
     palette: HybridUiPalette,
+    strings: AppStrings,
     onDismiss: () -> Unit,
     onScrollToTop: () -> Unit,
     onGoHome: () -> Unit,
@@ -1645,7 +1658,7 @@ private fun QuickToolsExpandedOverlay(
                                 maxLines = 1
                             )
                             Text(
-                                text = "🛡️ Đã chặn ${adShieldStats.blockedCount} mục quảng cáo",
+                                text = strings.blockedCountFormat(adShieldStats.blockedCount),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = FbColors.OnlineGreen
                             )
@@ -1669,35 +1682,35 @@ private fun QuickToolsExpandedOverlay(
                 QuickToolMenuItem(
                     icon = Icons.Filled.SwapHoriz,
                     iconTint = FbColors.Blue,
-                    title = "Chuyển đổi / Thêm tài khoản",
-                    subtitle = "Đổi nhanh 1 chạm giữa các tài khoản đã lưu",
+                    title = strings.switchAccountTitle,
+                    subtitle = strings.switchAccountSubtitle,
                     onClick = onOpenAccountSwitcher
                 )
 
                 QuickToolMenuItem(
                     icon = Icons.Filled.Download,
                     iconTint = FbColors.OnlineGreen,
-                    title = "Tải Video / Ảnh đang xem",
-                    subtitle = "Lưu trực tiếp Reels, Video hoặc Ảnh về máy",
+                    title = strings.downloadMediaTitle,
+                    subtitle = strings.downloadMediaSubtitle,
                     onClick = onDownloadVisibleMedia
                 )
 
                 QuickToolMenuItem(
                     icon = Icons.Filled.Bedtime,
                     iconTint = Color(0xFF9B59B6),
-                    title = "Tắt màn hình (nghe tiếng)",
-                    subtitle = "Tắt tối màn hình để nghe Reels/Video, chạm đúp mở lại",
+                    title = strings.screenOffTitle,
+                    subtitle = strings.screenOffSubtitle,
                     onClick = onActivateScreenOffAudio
                 )
 
                 QuickToolMenuItem(
                     icon = Icons.Filled.History,
                     iconTint = FbColors.Blue,
-                    title = "Bài viết & Reels đã xem",
+                    title = strings.viewedHistoryTitle,
                     subtitle = if (viewedHistoryCount > 0) {
-                        "Xem lại nhanh $viewedHistoryCount bài viết & Reels gần đây"
+                        strings.viewedHistorySubtitleCount(viewedHistoryCount)
                     } else {
-                        "Tự động lưu lịch sử bài viết & Reels bạn đã xem"
+                        strings.viewedHistorySubtitleEmpty
                     },
                     onClick = onOpenViewedHistory
                 )
@@ -1705,32 +1718,32 @@ private fun QuickToolsExpandedOverlay(
                 QuickToolMenuItem(
                     icon = Icons.Filled.ChatBubbleOutline,
                     iconTint = FbColors.Blue,
-                    title = if (isMessengerOverride) "Quay lại Bảng tin Facebook" else "Mở Messenger trong app",
-                    subtitle = if (isMessengerOverride) "Đóng chế độ nhắn tin" else "Nhắn tin ngay không cần cài Messenger",
+                    title = if (isMessengerOverride) strings.messengerBackTitle else strings.messengerOpenTitle,
+                    subtitle = if (isMessengerOverride) strings.messengerBackSubtitle else strings.messengerOpenSubtitle,
                     onClick = onToggleMessenger
                 )
 
                 QuickToolMenuItem(
                     icon = Icons.Outlined.Shield,
                     iconTint = FbColors.OnlineGreen,
-                    title = "Tùy chỉnh Lọc Bảng tin & Giao diện",
-                    subtitle = "Ẩn gợi ý, dịch tự động, cỡ chữ & chế độ máy tính",
+                    title = strings.settingsTitle,
+                    subtitle = strings.settingsSubtitle,
                     onClick = onOpenAiShield
                 )
 
                 QuickToolMenuItem(
                     icon = Icons.Filled.SystemUpdate,
                     iconTint = FbColors.Blue,
-                    title = "Kiểm tra cập nhật (GitHub)",
-                    subtitle = "Phiên bản hiện tại v${BuildConfig.VERSION_NAME} · Tự cập nhật qua GitHub",
+                    title = strings.checkUpdateTitle,
+                    subtitle = strings.checkUpdateSubtitle(BuildConfig.VERSION_NAME),
                     onClick = onCheckForUpdate
                 )
 
                 QuickToolMenuItem(
                     icon = Icons.Outlined.Info,
                     iconTint = palette.textSecondary,
-                    title = "Giới thiệu & Từ chối trách nhiệm",
-                    subtitle = "Thông tin ứng dụng · Bản quyền Trần Bình (Hira Takahashi)",
+                    title = strings.aboutTitle,
+                    subtitle = strings.aboutSubtitle,
                     onClick = onOpenAbout
                 )
 
@@ -1747,7 +1760,7 @@ private fun QuickToolsExpandedOverlay(
                     ) {
                         Icon(Icons.Filled.Home, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Trang chủ", fontSize = 12.sp)
+                        Text(strings.homeBtn, fontSize = 12.sp)
                     }
                     OutlinedButton(
                         onClick = onScrollToTop,
@@ -1758,7 +1771,7 @@ private fun QuickToolsExpandedOverlay(
                     ) {
                         Icon(Icons.Filled.KeyboardArrowUp, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(2.dp))
-                        Text("Lên đầu", fontSize = 12.sp)
+                        Text(strings.scrollTopBtn, fontSize = 12.sp)
                     }
                 }
 
@@ -1770,7 +1783,7 @@ private fun QuickToolsExpandedOverlay(
                 ) {
                     Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Làm mới trang hiện tại", fontWeight = FontWeight.SemiBold)
+                    Text(strings.refreshBtn, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -1828,6 +1841,8 @@ private fun AiShieldAndSettingsDialog(
     stats: AdShieldStats,
     uxPrefs: UserUxPreferences,
     palette: HybridUiPalette,
+    strings: AppStrings,
+    onSelectLanguage: (String) -> Unit,
     onToggleStickyNavbar: (Boolean) -> Unit,
     onToggleHideSuggested: (Boolean) -> Unit,
     onToggleHidePymk: (Boolean) -> Unit,
@@ -1875,7 +1890,7 @@ private fun AiShieldAndSettingsDialog(
                             tint = FbColors.OnlineGreen
                         )
                         Text(
-                            text = "Lá chắn AI & Tùy chỉnh UX",
+                            text = strings.aiShieldDialogTitle,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -1979,7 +1994,50 @@ private fun AiShieldAndSettingsDialog(
 
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        text = "Cỡ chữ hiển thị (${uxPrefs.textZoomPercent}%)",
+                        text = strings.languageSectionTitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium
+                    )
+                    val langRows = listOf(
+                        listOf("auto" to strings.languageAutoLabel, "vi" to "Tiếng Việt", "en" to "English"),
+                        listOf("ja" to "日本語", "ko" to "한국어", "zh" to "中文")
+                    )
+                    langRows.forEach { rowItems ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            rowItems.forEach { (code, label) ->
+                                val selected = uxPrefs.appLanguage == code
+                                Surface(
+                                    color = if (selected) palette.accent else palette.canvas,
+                                    shape = RoundedCornerShape(18.dp),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(18.dp))
+                                        .clickable { onSelectLanguage(code) }
+                                ) {
+                                    Box(
+                                        modifier = Modifier.padding(vertical = 6.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = label,
+                                            color = if (selected) Color.White else palette.textPrimary,
+                                            fontSize = 11.5.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = strings.fontSizeTitle(uxPrefs.textZoomPercent),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium
                     )
@@ -2041,7 +2099,7 @@ private fun AiShieldAndSettingsDialog(
 
                 HorizontalDivider(color = palette.divider)
                 Text(
-                    text = "FB AdFree v4.0.0 · © Bản quyền thuộc về Trần Bình (FB: Hira Takahashi)",
+                    text = "FB AdFree v4.1.0 · ${strings.freeForeverNote}",
                     style = MaterialTheme.typography.labelSmall,
                     color = palette.textSecondary
                 )
@@ -2053,6 +2111,7 @@ private fun AiShieldAndSettingsDialog(
 @Composable
 private fun AboutAndDisclaimerDialog(
     palette: HybridUiPalette,
+    strings: AppStrings,
     onDismiss: () -> Unit
 ) {
     Dialog(onDismissRequest = onDismiss) {
@@ -2093,7 +2152,7 @@ private fun AboutAndDisclaimerDialog(
                                 color = palette.textPrimary
                             )
                             Text(
-                                text = "Phiên bản 4.0.0",
+                                text = strings.versionPrefix("4.1.0"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = palette.textSecondary
                             )
@@ -2559,6 +2618,7 @@ private fun AppUpdateDialog(
     isDownloading: Boolean,
     downloadProgress: Int,
     palette: HybridUiPalette,
+    strings: AppStrings,
     onStartUpdate: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -2598,7 +2658,7 @@ private fun AppUpdateDialog(
                         )
                         Column {
                             Text(
-                                text = "Có bản cập nhật mới!",
+                                text = strings.newUpdateTitle,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = palette.textPrimary
@@ -2650,7 +2710,7 @@ private fun AppUpdateDialog(
                                 .clip(RoundedCornerShape(3.dp))
                         )
                         Text(
-                            text = "Đang tải từ GitHub... $downloadProgress%",
+                            text = strings.downloadingUpdateFormat(downloadProgress),
                             style = MaterialTheme.typography.labelSmall,
                             color = palette.textSecondary
                         )
@@ -2667,7 +2727,7 @@ private fun AppUpdateDialog(
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("Để sau", fontSize = 13.sp)
+                            Text(strings.laterBtn, fontSize = 13.sp)
                         }
                         Button(
                             onClick = onStartUpdate,
@@ -2675,7 +2735,7 @@ private fun AppUpdateDialog(
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("Cập nhật ngay", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(strings.updateNowBtn, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -2686,6 +2746,7 @@ private fun AppUpdateDialog(
 
 @Composable
 private fun ScreenOffAudioOverlay(
+    hintText: String,
     onExit: () -> Unit
 ) {
     val context = LocalContext.current
@@ -2747,7 +2808,7 @@ private fun ScreenOffAudioOverlay(
                     modifier = Modifier.size(32.dp)
                 )
                 Text(
-                    text = "Đang tắt màn hình (chỉ nghe tiếng)\nChạm đúp vào màn hình để mở lại",
+                    text = hintText,
                     color = Color.White.copy(alpha = 0.45f),
                     fontSize = 13.sp,
                     textAlign = TextAlign.Center

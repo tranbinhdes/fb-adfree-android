@@ -18,39 +18,35 @@
   <circle cx="1060" cy="60" r="160" fill="#1877F2" fill-opacity="0.12"/>
   <circle cx="140" cy="290" r="130" fill="#2ECC71" fill-opacity="0.09"/>
 
-  <!-- App Icon -->
   <rect x="76" y="76" width="168" height="168" rx="38" fill="url(#badgeBlue)"/>
   <text x="160" y="198" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="112" font-weight="800" fill="#FFFFFF">f</text>
-  <!-- Shield Badge -->
   <circle cx="222" cy="222" r="34" fill="#0B1220"/>
   <circle cx="222" cy="222" r="27" fill="url(#shieldGreen)"/>
   <path d="M210 222 L219 231 L235 213" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
 
-  <!-- Title & Tagline -->
   <text x="286" y="132" font-family="Segoe UI, Arial, sans-serif" font-size="56" font-weight="800" fill="#FFFFFF">FB AdFree</text>
   <rect x="576" y="96" width="108" height="38" rx="19" fill="#1877F2" fill-opacity="0.25" stroke="#4599FF" stroke-width="1.5"/>
-  <text x="630" y="121" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#7CC0FF">v4.0.0</text>
+  <text x="630" y="121" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#7CC0FF">v4.1.0</text>
 
   <text x="286" y="178" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="500" fill="#D0D8E8">
-    Trình duyệt Facebook không quảng cáo · Gọn nhẹ ~2.16 MB · Tự cập nhật GitHub
+    Ad-Free Facebook Browser · ~2.16 MB · Multi-Language · GitHub Auto-Update
   </text>
 
-  <!-- Feature Pills -->
-  <g font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="600">
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="600">
     <rect x="286" y="206" width="196" height="38" rx="19" fill="#2ECC71" fill-opacity="0.18" stroke="#2ECC71" stroke-opacity="0.5"/>
-    <text x="384" y="231" text-anchor="middle" fill="#7CF2AC">100% Miễn phí trọn đời</text>
+    <text x="384" y="231" text-anchor="middle" fill="#7CF2AC">100% Free Forever</text>
 
-    <rect x="498" y="206" width="194" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.2"/>
-    <text x="595" y="231" text-anchor="middle" fill="#E4E6EB">Chặn Ads &amp; Reels Ads</text>
+    <rect x="496" y="206" width="188" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.2"/>
+    <text x="590" y="231" text-anchor="middle" fill="#E4E6EB">No Feed / Reels Ads</text>
 
-    <rect x="708" y="206" width="194" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.2"/>
-    <text x="805" y="231" text-anchor="middle" fill="#E4E6EB">Dịch tự động mọi ngôn ngữ</text>
+    <rect x="698" y="206" width="214" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.2"/>
+    <text x="805" y="231" text-anchor="middle" fill="#E4E6EB">6 Languages + Auto-Translate</text>
 
-    <rect x="918" y="206" width="212" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.2"/>
-    <text x="1024" y="231" text-anchor="middle" fill="#E4E6EB">Tắt màn hình nghe tiếng</text>
+    <rect x="926" y="206" width="206" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.2"/>
+    <text x="1029" y="231" text-anchor="middle" fill="#E4E6EB">Screen-Off Audio Mode</text>
   </g>
 
   <text x="286" y="286" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#8FA3BF">
-    Tác giả &amp; Bản quyền: Trần Bình (FB: Hira Takahashi) · An toàn, cục bộ 100%, không cần đăng ký trả phí
+    Author: Trần Bình (FB: Hira Takahashi) · Local AES-256-GCM Privacy · Zero Subscription
   </text>
 </svg>
