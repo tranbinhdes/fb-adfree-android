@@ -25,6 +25,8 @@
     <strong>⬇️ TẢI XUỐNG FILE APK MỚI NHẤT (MIỄN PHÍ 100%)</strong>
   </a>
   &nbsp;&middot;&nbsp;
+  <a href="#-có-gì-mới-changelog">Có gì mới</a>
+  &nbsp;&middot;&nbsp;
   <a href="#-giới-thiệu-chi-tiết-about">Giới thiệu</a>
   &nbsp;&middot;&nbsp;
   <a href="#-hình-ảnh-minh-họa-giao-diện">Hình ảnh</a>
@@ -35,6 +37,28 @@
   &nbsp;&middot;&nbsp;
   <a href="#-tuyên-bố-từ-chối-trách-nhiệm-disclaimer">Từ chối trách nhiệm</a>
 </p>
+
+---
+
+## 🆕 Có gì mới (Changelog)
+
+### `v4.3.0` — Mới nhất (Siêu nhẹ ~2.17 MB)
+- **Sửa triệt để lỗi mở video Reels bị khựng ban đầu**: Bỏ swap lại `video.src` giữa chừng và bỏ `getBoundingClientRect()` đồng bộ trên Reels; tự động tạm dừng quét bài viết Feed khi đang xem Reels để khung hình đầu tiên phát mượt tức thì.
+- **Sửa lỗi Reels cuộn xuống bị trùng lặp & nhảy về video đầu tiên**: Bảo toàn 100% chiều cao các slide cho Bloks virtualizer và chặn ghi đè nguồn video từ URL cũ khi cuộn nhanh.
+- **Tối ưu dung lượng & loại bỏ tính năng thừa**: Gỡ bỏ dịch AI & phụ đề AI, giảm dung lượng APK về lại siêu nhẹ **~2.17 MB**.
+
+### `v4.1.0`
+- **Hỗ trợ 6 ngôn ngữ giao diện**: Tự động theo máy, Tiếng Việt, English, 日本語, 한국어, 中文 — đổi tức thì 1 chạm trong Cài đặt.
+- **Trang giới thiệu GitHub mới**: Thay toàn bộ bằng hình minh họa sạch không chứa thông tin cá nhân, bổ sung tài liệu song ngữ Việt / Anh.
+
+### `v4.0.0`
+- **Tự động cập nhật qua GitHub Releases**: Tự kiểm tra bản mới định kỳ (6 giờ/lần) + nút *Kiểm tra cập nhật (GitHub)*, tải APK có thanh tiến trình `%` và cài đặt 1 chạm ngay trong app.
+- **Giao diện đồng nhất 100% Sáng / Tối theo Facebook**: Loại bỏ AMOLED và nút đổi theme thừa; toàn bộ menu, hộp thoại Native và thanh trạng thái tự động khớp màu Facebook.
+
+### `v3.6.0` – `v3.8.5`
+- **Tắt màn hình (nghe tiếng)** cho Reels/Video dài (giữ mạng ổn định trên Android 11–15, chạm đúp mở lại, tự tắt lặp lại với video > 15 phút).
+- **Lịch sử 120 bài viết & Reels đã xem** kèm ảnh thu nhỏ, **Thông báo hệ thống trên điện thoại**, **Sửa đơ Bình luận & khôi phục bộ lọc bình luận**.
+- **Bộ tiện ích Facebook Plus**: Xem Story ẩn danh, chặn *Đã xem* & *Đang nhập...* Messenger, chống bấm nhầm Thích/Kết bạn, tắt tự động phát Video, ẩn khay Stories, chỉnh cỡ chữ `90%–120%`.
 
 ---
 

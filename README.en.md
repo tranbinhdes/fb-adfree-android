@@ -28,6 +28,22 @@
 
 ---
 
+## 🆕 What's New (Changelog)
+
+### `v4.3.0` — Latest (~2.17 MB)
+- **Fixed initial Reels playback stutter**: Removed mid-startup `video.src` swapping and synchronous `getBoundingClientRect()` on organic Reels, paused Feed scanning while watching Reels, and increased route fast-lane delay so the first video frame plays smoothly.
+- **Fixed duplicate Reels & jump-to-first-video bug**: Preserved full slide height for Bloks virtualizer and prevented stale URL video overwrites during fast scrolling.
+- **Leaner & faster**: Removed non-working AI translation/subtitle modules, bringing the signed Release APK back to **~2.17 MB**.
+
+### `v4.1.0`
+- **6 Interface Languages**: Auto (System), Vietnamese, English, Japanese (日本語), Korean (한국어), and Chinese (中文).
+
+### `v4.0.0`
+- **Built-in GitHub Releases Auto-Updater**: Automatic background checks + manual 1-tap check, download progress bar, and direct Android installer launch.
+- **100% Unified Facebook Theme**: All native sheets, dialogs, and system bars match Facebook's live Light/Dark UI automatically.
+
+---
+
 ## 📖 About
 
 **FB AdFree** is an ultra-lightweight (~2.16 MB), privacy-first Facebook browser for **Android 8.0+**, developed by **Trần Bình (FB: Hira Takahashi)**. It removes Sponsored posts and Reels ads locally on your device, supports **6 interface languages**, matches Facebook's native Light/Dark UI automatically, and includes built-in **GitHub Releases Auto-Update**.
