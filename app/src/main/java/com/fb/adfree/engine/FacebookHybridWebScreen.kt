@@ -297,50 +297,7 @@ fun FacebookHybridWebScreen(
                 }
                 Lifecycle.Event.ON_RESUME -> {
                     ScreenOffMediaService.stop(context)
-                    val pendingUpdate = availableUpdate
-        if (pendingUpdate != null) {
-            AppUpdateDialog(
-                update = pendingUpdate,
-                currentVersion = BuildConfig.VERSION_NAME,
-                isDownloading = isDownloadingUpdate,
-                downloadProgress = downloadUpdateProgress,
-                palette = uiPalette,
-                onStartUpdate = {
-                    if (isDownloadingUpdate) return@AppUpdateDialog
-                    isDownloadingUpdate = true
-                    downloadUpdateProgress = 0
-                    coroutineScope.launch {
-                        val apkFile = GitHubAppUpdater.downloadApkToCache(
-                            context = context,
-                            update = pendingUpdate,
-                            onProgress = { pct ->
-                                mainHandler.post { downloadUpdateProgress = pct }
-                            }
-                        )
-                        isDownloadingUpdate = false
-                        if (apkFile != null) {
-                            val launched = GitHubAppUpdater.installApk(context, apkFile)
-                            if (launched) {
-                                availableUpdate = null
-                            }
-                        } else {
-                            Toast.makeText(
-                                context,
-                                "Tải bản cập nhật thất bại, vui lòng thử lại sau",
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                    }
-                },
-                onDismiss = {
-                    if (!isDownloadingUpdate) {
-                        availableUpdate = null
-                    }
-                }
-            )
-        }
-
-        if (isScreenOffAudioMode) {
+                    if (isScreenOffAudioMode) {
                         isScreenOffAudioMode = false
                     }
                     webViewRef?.let { wv ->
