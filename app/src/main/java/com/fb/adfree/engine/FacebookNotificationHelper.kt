@@ -128,7 +128,7 @@ object FacebookNotificationHelper {
         val notification = NotificationCompat.Builder(context, CHANNEL_ALERTS)
             .setSmallIcon(R.drawable.ic_stat_fb_adfree)
             .setColor(BRAND_ACCENT_BLUE)
-            .setContentTitle("FB AdFree v4.3.0 đã bật thông báo")
+            .setContentTitle("FB AdFree v4.3.1 đã bật thông báo")
             .setContentText("Bạn sẽ nhận được thông báo điện thoại ngay khi có thông báo hoặc tin nhắn Facebook mới.")
             .setStyle(
                 NotificationCompat.BigTextStyle()

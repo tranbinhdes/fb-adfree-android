@@ -9,7 +9,8 @@
                                       "Bash(./gradlew:*)",
                                       "Bash(.\\gradlew.bat:*)",
                                       "Bash(git status)",
-                                      "Bash(git diff:*)"
+                                      "Bash(git diff:*)",
+                                      "Bash(rust-anything:*)"
                                   ],
                         "deny":  [
                                      "Read(.env)",

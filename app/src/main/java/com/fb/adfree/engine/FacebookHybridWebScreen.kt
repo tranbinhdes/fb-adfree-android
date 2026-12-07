@@ -2075,7 +2075,7 @@ private fun AiShieldAndSettingsDialog(
 
                 HorizontalDivider(color = palette.divider)
                 Text(
-                    text = "FB AdFree v4.3.0 · ${strings.freeForeverNote}",
+                    text = "FB AdFree v4.3.1 · ${strings.freeForeverNote}",
                     style = MaterialTheme.typography.labelSmall,
                     color = palette.textSecondary
                 )
@@ -2128,7 +2128,7 @@ private fun AboutAndDisclaimerDialog(
                                 color = palette.textPrimary
                             )
                             Text(
-                                text = strings.versionPrefix("4.3.0"),
+                                text = strings.versionPrefix("4.3.1"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = palette.textSecondary
                             )

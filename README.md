@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/tranbinhdes/fb-adfree-android/releases/latest">
-    <img src="https://img.shields.io/badge/Phiên%20bản-v4.3.0-1877F2?style=for-the-badge&logo=android&logoColor=white" alt="Version v4.3.0" />
+    <img src="https://img.shields.io/badge/Phiên%20bản-v4.3.1-1877F2?style=for-the-badge&logo=android&logoColor=white" alt="Version v4.3.1" />
   </a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Dung%20lượng-~2.16%20MB-0A58CA?style=for-the-badge" alt="APK Size 2.16 MB" />
@@ -42,7 +42,10 @@
 
 ## 🆕 Có gì mới (Changelog)
 
-### `v4.3.0` — Mới nhất (Siêu nhẹ ~2.17 MB)
+### `v4.3.1` — Mới nhất (Siêu nhẹ ~2.17 MB)
+- **Sửa triệt để lỗi thanh Facebook & tab Reels chồng đè lên thanh trạng thái (đồng hồ, Wi-Fi, pin)**: Chuyển `MainActivity` về `ComponentActivity` sạch (không còn bị `AppCompatActivity` SubDecor nuốt mất `statusBars` insets), đồng thời áp dụng `WindowInsets.systemBars.union(WindowInsets.displayCutout)` và tự động làm mới insets khi quay lại app.
+
+### `v4.3.0`
 - **Sửa triệt để lỗi mở video Reels bị khựng ban đầu**: Bỏ swap lại `video.src` giữa chừng và bỏ `getBoundingClientRect()` đồng bộ trên Reels; tự động tạm dừng quét bài viết Feed khi đang xem Reels để khung hình đầu tiên phát mượt tức thì.
 - **Sửa lỗi Reels cuộn xuống bị trùng lặp & nhảy về video đầu tiên**: Bảo toàn 100% chiều cao các slide cho Bloks virtualizer và chặn ghi đè nguồn video từ URL cũ khi cuộn nhanh.
 - **Tối ưu dung lượng & loại bỏ tính năng thừa**: Gỡ bỏ dịch AI & phụ đề AI, giảm dung lượng APK về lại siêu nhẹ **~2.17 MB**.
@@ -146,7 +149,7 @@
 - ✅ **Không chèn quảng cáo của bên thứ ba**, không bán dữ liệu người dùng.
 
 ### Cài đặt nhanh trong 3 bước
-1. Tải file **`Facebook-AdFree-v4.3.0.apk`** tại [**GitHub Releases**](https://github.com/tranbinhdes/fb-adfree-android/releases/latest).
+1. Tải file **`Facebook-AdFree-v4.3.1.apk`** tại [**GitHub Releases**](https://github.com/tranbinhdes/fb-adfree-android/releases/latest).
 2. Mở file `.apk` vừa tải trên Android (chọn *Cho phép cài đặt ứng dụng không rõ nguồn gốc* nếu máy hỏi).
 3. Mở **FB AdFree** và đăng nhập Facebook của bạn — các phiên bản tiếp theo sẽ tự cập nhật qua GitHub.
 

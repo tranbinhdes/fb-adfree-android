@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/tranbinhdes/fb-adfree-android/releases/latest">
-    <img src="https://img.shields.io/badge/Version-v4.3.0-1877F2?style=for-the-badge&logo=android&logoColor=white" alt="Version v4.3.0" />
+    <img src="https://img.shields.io/badge/Version-v4.3.1-1877F2?style=for-the-badge&logo=android&logoColor=white" alt="Version v4.3.1" />
   </a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Size-~2.16%20MB-0A58CA?style=for-the-badge" alt="APK Size 2.16 MB" />
@@ -30,7 +30,10 @@
 
 ## 🆕 What's New (Changelog)
 
-### `v4.3.0` — Latest (~2.17 MB)
+### `v4.3.1` — Latest (~2.17 MB)
+- **Fixed Facebook header & Reels tab bar overlapping the Android status bar (clock, Wi-Fi, battery)**: Switched `MainActivity` back to `ComponentActivity` so `AppCompatActivity` SubDecor no longer consumes top `statusBars` insets, applied `WindowInsets.systemBars.union(WindowInsets.displayCutout)`, and refreshed insets on resume.
+
+### `v4.3.0`
 - **Fixed initial Reels playback stutter**: Removed mid-startup `video.src` swapping and synchronous `getBoundingClientRect()` on organic Reels, paused Feed scanning while watching Reels, and increased route fast-lane delay so the first video frame plays smoothly.
 - **Fixed duplicate Reels & jump-to-first-video bug**: Preserved full slide height for Bloks virtualizer and prevented stale URL video overwrites during fast scrolling.
 - **Leaner & faster**: Removed non-working AI translation/subtitle modules, bringing the signed Release APK back to **~2.17 MB**.

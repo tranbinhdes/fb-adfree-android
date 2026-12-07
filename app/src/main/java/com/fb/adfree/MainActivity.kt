@@ -5,15 +5,18 @@ import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.os.Build
 import android.os.Bundle
+import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
@@ -22,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.fb.adfree.domain.AuthSession
 import com.fb.adfree.engine.FacebookNotificationHelper
@@ -29,7 +33,7 @@ import com.fb.adfree.ui.FacebookAppRoot
 import com.fb.adfree.ui.FacebookAppViewModel
 import com.fb.adfree.ui.theme.FbAdFreeTheme
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : ComponentActivity() {
 
     internal val viewModel: FacebookAppViewModel by viewModels {
         FacebookAppViewModel.factory(applicationContext)
@@ -75,12 +79,17 @@ class MainActivity : AppCompatActivity() {
                     FacebookAppRoot(
                         viewModel = viewModel,
                         modifier = Modifier
-                            .systemBarsPadding()
+                            .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
                             .imePadding()
                     )
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ViewCompat.requestApplyInsets(window.decorView)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -100,9 +109,6 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val uiModeManager = getSystemService(UiModeManager::class.java)
             runCatching { uiModeManager?.setApplicationNightMode(UiModeManager.MODE_NIGHT_AUTO) }
-        }
-        if (AppCompatDelegate.getDefaultNightMode() != AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM) {
-            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
         }
     }
 }
