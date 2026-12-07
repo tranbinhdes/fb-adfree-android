@@ -229,6 +229,12 @@ fun FacebookHybridWebScreen(
     var isCheckingUpdate by remember { mutableStateOf(false) }
     var isDownloadingUpdate by remember { mutableStateOf(false) }
     var downloadUpdateProgress by remember { mutableIntStateOf(0) }
+    var liveAiSubtitleText by remember { mutableStateOf<String?>(null) }
+    var liveAiSubtitleUpdatedMs by remember { mutableLongStateOf(0L) }
+    val videoSubtitleEngine = remember { VideoFrameAiSubtitleEngine() }
+    DisposableEffect(Unit) {
+        onDispose { videoSubtitleEngine.close() }
+    }
     val lifecycleOwner = LocalLifecycleOwner.current
     var menuVerticalOffsetPx by remember(uxPrefs.menuVerticalOffsetPx) {
         mutableFloatStateOf(uxPrefs.menuVerticalOffsetPx)
@@ -267,6 +273,67 @@ fun FacebookHybridWebScreen(
         )
         if (found != null) {
             availableUpdate = found
+        }
+    }
+
+    // Auto-expire live AI subtitle pill after 5s of silence
+    LaunchedEffect(liveAiSubtitleUpdatedMs, uxPrefs.aiVideoSubtitlesEnabled) {
+        if (!uxPrefs.aiVideoSubtitlesEnabled) {
+            liveAiSubtitleText = null
+            return@LaunchedEffect
+        }
+        if (liveAiSubtitleUpdatedMs > 0L) {
+            kotlinx.coroutines.delay(5_200L)
+            if (System.currentTimeMillis() - liveAiSubtitleUpdatedMs >= 5_000L) {
+                liveAiSubtitleText = null
+            }
+        }
+    }
+
+    // Real-time On-Device ML Kit OCR Subtitle Loop for playing foreign Videos & Reels (works even on hardcoded/burned-in subtitles!)
+    LaunchedEffect(
+        uxPrefs.aiVideoSubtitlesEnabled,
+        uxPrefs.appLanguage,
+        webViewRef,
+        isToolsMenuExpanded,
+        showAiShieldDialog,
+        showAboutDialog,
+        showViewedHistoryDialog,
+        isScreenOffAudioMode
+    ) {
+        if (!uxPrefs.aiVideoSubtitlesEnabled) {
+            videoSubtitleEngine.resetSession()
+            liveAiSubtitleText = null
+            return@LaunchedEffect
+        }
+        if (isToolsMenuExpanded || showAiShieldDialog || showAboutDialog || showViewedHistoryDialog || isScreenOffAudioMode) {
+            return@LaunchedEffect
+        }
+        val activity = context as? Activity ?: return@LaunchedEffect
+        val wv = webViewRef ?: return@LaunchedEffect
+        val targetLang = AppLanguageResolver.resolveEffectiveCode(uxPrefs.appLanguage)
+
+        while (true) {
+            kotlinx.coroutines.delay(1_350L)
+            if (!viewModel.uxPrefs.value.aiVideoSubtitlesEnabled) break
+            val isVideoPlaying = kotlinx.coroutines.suspendCancellableCoroutine<Boolean> { cont ->
+                wv.evaluateJavascript("window.__fbHasPlayingVideo ? window.__fbHasPlayingVideo() : false;") { raw ->
+                    if (cont.isActive) cont.resume(raw?.trim() == "true") {}
+                }
+            }
+            if (!isVideoPlaying) {
+                videoSubtitleEngine.resetSession()
+                continue
+            }
+            val result = videoSubtitleEngine.captureAndTranslateVideoFrame(
+                activity = activity,
+                webView = wv,
+                targetLang = targetLang
+            )
+            if (result != null && result.second.isNotBlank()) {
+                liveAiSubtitleText = result.second
+                liveAiSubtitleUpdatedMs = System.currentTimeMillis()
+            }
         }
     }
 
@@ -511,6 +578,8 @@ fun FacebookHybridWebScreen(
                     val safeId = JSONObject.quote(seqId)
                     val safeTr = JSONObject.quote(translated)
                     mainHandler.post {
+                        liveAiSubtitleText = translated
+                        liveAiSubtitleUpdatedMs = System.currentTimeMillis()
                         webViewRef?.evaluateJavascript(
                             "if(window.__fbApplyVideoSubtitle){window.__fbApplyVideoSubtitle($safeId,$safeTr);}",
                             null
@@ -1083,6 +1152,33 @@ fun FacebookHybridWebScreen(
                     )
                     Text("Quay lại", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
+            }
+        }
+
+        // Live AI Subtitle Pill (placed outside OCR 22%..78% crop zone so it never self-reads!)
+        val activeAiSub = liveAiSubtitleText
+        if (uxPrefs.aiVideoSubtitlesEnabled && !activeAiSub.isNullOrBlank() &&
+            fullscreenCustomView == null && !isScreenOffAudioMode && !isToolsMenuExpanded
+        ) {
+            Surface(
+                color = Color(0xDE0B0E14),
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(0.6.dp, Color.White.copy(alpha = 0.18f)),
+                shadowElevation = 6.dp,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 56.dp, start = 16.dp, end = 16.dp)
+                    .testTag("live_ai_subtitle_pill")
+            ) {
+                Text(
+                    text = activeAiSub,
+                    color = Color.White,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    lineHeight = 19.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                )
             }
         }
 
@@ -2125,7 +2221,7 @@ private fun AiShieldAndSettingsDialog(
 
                 HorizontalDivider(color = palette.divider)
                 Text(
-                    text = "FB AdFree v4.2.0 · ${strings.freeForeverNote}",
+                    text = "FB AdFree v4.2.1 · ${strings.freeForeverNote}",
                     style = MaterialTheme.typography.labelSmall,
                     color = palette.textSecondary
                 )
@@ -2178,7 +2274,7 @@ private fun AboutAndDisclaimerDialog(
                                 color = palette.textPrimary
                             )
                             Text(
-                                text = strings.versionPrefix("4.2.0"),
+                                text = strings.versionPrefix("4.2.1"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = palette.textSecondary
                             )

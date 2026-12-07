@@ -11,10 +11,10 @@
 
 <p align="center">
   <a href="https://github.com/tranbinhdes/fb-adfree-android/releases/latest">
-    <img src="https://img.shields.io/badge/Version-v4.2.0-1877F2?style=for-the-badge&logo=android&logoColor=white" alt="Version v4.2.0" />
+    <img src="https://img.shields.io/badge/Version-v4.2.1-1877F2?style=for-the-badge&logo=android&logoColor=white" alt="Version v4.2.1" />
   </a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
-  <img src="https://img.shields.io/badge/Size-~2.16%20MB-0A58CA?style=for-the-badge" alt="APK Size 2.16 MB" />
+  <img src="https://img.shields.io/badge/Size-~2.54%20MB-0A58CA?style=for-the-badge" alt="APK Size 2.54 MB" />
   <img src="https://img.shields.io/badge/Multi--Language-6%20Languages-8E44AD?style=for-the-badge" alt="Multi-Language" />
   <img src="https://img.shields.io/badge/License-100%25%20Free%20Forever-2ECC71?style=for-the-badge" alt="100% Free Forever" />
   <img src="https://img.shields.io/badge/Updates-GitHub%20Auto--Update-24292F?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Auto Update" />

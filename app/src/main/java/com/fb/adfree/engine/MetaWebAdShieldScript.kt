@@ -244,7 +244,7 @@ object MetaWebAdShieldScript {
     preconnectOrigin('https://scontent.xx.fbcdn.net');
     preconnectOrigin('https://video.xx.fbcdn.net');
 
-    var desiredKey = 'v420_' + (window.__fbAdFreeStickyNav ? '1' : '0') + '_' + (window.__fbAdFreeAiVideoSubs ? '1' : '0');
+    var desiredKey = 'v421_' + (window.__fbAdFreeStickyNav ? '1' : '0') + '_' + (window.__fbAdFreeAiVideoSubs ? '1' : '0');
     var existing = document.getElementById('fb-adfree-style');
     if (existing && existing.getAttribute('data-cfg') === desiredKey) return;
 
@@ -390,18 +390,6 @@ object MetaWebAdShieldScript {
       '  padding: 0px !important;',
       '  border: 0px !important;',
       '  overflow: hidden !important;',
-      '}',
-      '[data-fb-reel-ad-collapsed="1"] {',
-      '  height: 0px !important;',
-      '  min-height: 0px !important;',
-      '  max-height: 0px !important;',
-      '  margin: 0 !important;',
-      '  padding: 0 !important;',
-      '  overflow: hidden !important;',
-      '  scroll-snap-align: none !important;',
-      '  scroll-snap-stop: normal !important;',
-      '  opacity: 0 !important;',
-      '  pointer-events: none !important;',
       '}',
       '[data-fb-reel-ad-skip="1"] {',
       '  scroll-snap-align: none !important;',
@@ -1062,7 +1050,8 @@ object MetaWebAdShieldScript {
 
     var key = mp4PathKey(src);
     var hdTarget = videoPool.sdPathToHd[key] || '';
-    if (!hdTarget) {
+    // Never fallback to window.location videoId inside Reels (SPA URL lags behind scroll and would overwrite next Reel with duplicate video!)
+    if (!hdTarget && !(v.closest && v.closest('div.vertically-snappable'))) {
       var ctx = findContextPermalinkAndVideoId(v);
       if (ctx.videoId && videoPool.byId[ctx.videoId] && videoPool.byId[ctx.videoId].hd) {
         hdTarget = videoPool.byId[ctx.videoId].hd;
@@ -1331,21 +1320,13 @@ object MetaWebAdShieldScript {
 
       var rect = reel.getBoundingClientRect ? reel.getBoundingClientRect() : null;
       var vh = window.innerHeight || 800;
-      var isOffscreenAhead = rect && rect.top >= (vh * 0.65);
-      var isAboveViewport = rect && rect.bottom <= (vh * 0.25);
+      var isCenteredOnScreen = rect && rect.top > -(vh * 0.30) && rect.top < (vh * 0.55);
 
-      if (isOffscreenAhead) {
-        // Collapse ahead-of-time ad slide safely without display:none or synthetic scroll events
-        // so Bloks virtualized scroll-snap never loses its anchor or jumps back to the first Reel!
-        reel.setAttribute('data-fb-reel-ad-collapsed', '1');
-      } else if (isAboveViewport) {
-        // Already scrolled past above the current Reel: NEVER collapse height (would shift scrollTop
-        // and cause Chromium scroll-snap to jump back to video #1). Just disable snap & keep silent.
-        reel.setAttribute('data-fb-reel-ad-skip', '1');
-      } else {
-        // Currently centered on an ad slide: smoothly advance to the next organic Reel without
-        // mutating Bloks DOM (no textContent='' and no post-scroll display:none height collapse).
-        reel.setAttribute('data-fb-reel-ad-skip', '1');
+      // NEVER collapse height of any Reel slide (even offscreen) — Bloks virtualizer computes
+      // scroll index via scrollTop / vh, so collapsing height causes duplicate Reels or jumping to #1!
+      reel.setAttribute('data-fb-reel-ad-skip', '1');
+
+      if (isCenteredOnScreen) {
         var nextReel = reel.nextElementSibling;
         while (nextReel && nextReel.getAttribute('data-fb-reel-ad') === '1') {
           nextReel = nextReel.nextElementSibling;
@@ -1772,21 +1753,35 @@ object MetaWebAdShieldScript {
       if (isPostEditorRoute()) return;
 
       var targetLang = window.__fbAdFreeTargetLang || 'vi';
+      // Never inject inline .fb-adfree-tr-box inside Reels (div.vertically-snappable) because Reels bottom
+      // caption & music rows use fixed/absolute positioning and inline boxes overlap text!
+      // Reels uses the dedicated top Native AI Subtitle Pill instead.
       var nodes = document.querySelectorAll(
         'div[data-mcomponent="TextArea"] .native-text, ' +
         'div[data-tracking-duration-id] .native-text, ' +
         'div[role="dialog"] .native-text, ' +
         '[role="article"] div[dir="auto"]'
       );
+      var UI_CHROME_RE = /^(?:reels|facebook|theo dõi|đang theo dõi|follow|following|thích|like|bình luận|comment|chia sẻ|share|xem thêm|see more|trả lời|reply|được tài trợ|sponsored|\d+[.,]?\d*[kKmM]?|15\+|\d+\s*(?:phút|giờ|ngày|tuần|tháng|năm|m|h|d|w))$/i;
       var sentCount = 0;
       var vh = window.innerHeight || 800;
-      for (var i = 0; i < nodes.length && sentCount < 8; i++) {
+      for (var i = 0; i < nodes.length && sentCount < 10; i++) {
         var el = nodes[i];
         if (el.getAttribute('data-fb-tr-state')) continue;
-        if (el.closest('[data-fb-adfree-hidden="1"], [data-fb-reel-ad="1"], [role="tablist"], [role="button"], a[href], button, textarea, [contenteditable="true"], .fb-adfree-tr-box')) continue;
+        if (el.closest('[data-fb-adfree-hidden="1"], [data-fb-reel-ad="1"], div.vertically-snappable, [role="tablist"], textarea, [contenteditable="true"], .fb-adfree-tr-box')) continue;
         var rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
-        if (!rect || rect.height < 14 || rect.width < 40 || rect.bottom < -160 || rect.top > vh + 360) continue;
-        var txt = (el.textContent || '').trim();
+        if (!rect || rect.height < 14 || rect.width < 36 || rect.bottom < -160 || rect.top > vh + 360) continue;
+        var txt = (el.textContent || '').replace(/\s*\.{3}\s*(?:xem thêm|see more)\s*$/i, '').trim();
+        if (!txt || UI_CHROME_RE.test(txt) || /^[♫♪🎵🎶]/.test(txt)) {
+          el.setAttribute('data-fb-tr-state', 'skip');
+          continue;
+        }
+        // On m.facebook.com Bloks, post bodies & Reels captions with "... Xem thêm" are wrapped in div[role="button"]!
+        // Only skip short UI buttons/links; ALWAYS translate real caption/post content.
+        if (el.closest('a[href], button') && txt.length < 18 && !NON_LATIN_LANG_RE.test(txt)) {
+          el.setAttribute('data-fb-tr-state', 'skip');
+          continue;
+        }
         if (!needsTranslationForTarget(txt, targetLang)) {
           el.setAttribute('data-fb-tr-state', 'skip');
           continue;
@@ -1993,14 +1988,37 @@ object MetaWebAdShieldScript {
     }, { passive: true });
   }
 
+  window.__fbHasPlayingVideo = function() {
+    try {
+      var vids = document.querySelectorAll('video');
+      var vh = window.innerHeight || 800;
+      for (var i = 0; i < vids.length; i++) {
+        var v = vids[i];
+        if (v.paused || v.ended || v.readyState < 2) continue;
+        var r = v.getBoundingClientRect ? v.getBoundingClientRect() : null;
+        if (r && r.width >= 140 && r.height >= 140 && r.bottom > 60 && r.top < vh - 60) {
+          return true;
+        }
+      }
+    } catch (_) {}
+    return false;
+  };
+
   function syncAiVideoSubtitlesPass() {
     if (!window.__fbAdFreeAiVideoSubs) {
       hideAiSubtitleOverlay();
       return;
     }
-    var vids = document.querySelectorAll('video:not([data-fb-sub-bound="1"])');
+    var vids = document.querySelectorAll('video');
     for (var i = 0; i < vids.length; i++) {
-      bindAiSubtitlesToVideo(vids[i]);
+      var v = vids[i];
+      if (v.getAttribute('data-fb-sub-bound') !== '1') {
+        bindAiSubtitlesToVideo(v);
+      }
+      // If the video was already playing before user toggled AI Subtitles ON, trigger track/sub binding immediately!
+      if (!v.paused && !v.ended) {
+        try { v.dispatchEvent(new Event('playing')); } catch (_) {}
+      }
     }
   }
 
@@ -2303,6 +2321,8 @@ object MetaWebAdShieldScript {
     ensureBaseStyles();
     document.querySelectorAll('[data-fb-checked="1"]').forEach(function(el) { el.removeAttribute('data-fb-checked'); });
     runIncrementalPass();
+    runAutoTranslateIdle();
+    syncAiVideoSubtitlesPass();
   };
 
   var passTimerId = 0;

@@ -537,15 +537,26 @@ class HybridEngineTest {
         )
         assertFalse(script.contains("reel.textContent = ''"))
         assertFalse(script.contains("scroller.dispatchEvent(new Event('scroll'))"))
-        assertTrue(script.contains("data-fb-reel-ad-collapsed"))
+        assertFalse(script.contains("data-fb-reel-ad-collapsed"))
         assertTrue(script.contains("data-fb-reel-ad-skip"))
         assertTrue(script.contains("scroll-snap-align: none !important;"))
         assertTrue(script.contains("window.__fbAdFreeTargetLang = 'en'"))
         assertTrue(script.contains("window.__fbAdFreeAiVideoSubs = true"))
+        assertFalse(script.contains("div.vertically-snappable .native-text"))
+        assertTrue(script.contains("div.vertically-snappable, [role=\"tablist\"]"))
+        assertTrue(script.contains("window.__fbHasPlayingVideo"))
         assertTrue(script.contains("fb-adfree-ai-sub-overlay"))
         assertTrue(script.contains("parseWebVttOrSrtCues"))
         assertTrue(script.contains("onTranslateScroll"))
         assertEquals("Xin chào", FacebookTranslatorHelper.parseClients5Response("""[["Xin chào","en"]]""", "vi"))
         assertEquals(null, FacebookTranslatorHelper.parseClients5Response("""[["Xin chào","vi"]]""", "vi"))
+
+        // Verify real-world Reels burned-in OCR subtitle filtering (e.g. "About / について" + Facebook chrome noise)
+        val ocrFiltered = VideoFrameAiSubtitleEngine.filterOcrSubtitleText(
+            "Reels\nAbout\nについて\n9,8K\nTheo dõi\n80\n384"
+        )
+        assertEquals("About · について", ocrFiltered)
+        assertTrue(VideoFrameAiSubtitleEngine.needsTranslationForTarget(ocrFiltered, "vi"))
+        assertFalse(VideoFrameAiSubtitleEngine.needsTranslationForTarget("Xin chào Việt Nam", "vi"))
     }
 }

@@ -11,10 +11,10 @@
 
 <p align="center">
   <a href="https://github.com/tranbinhdes/fb-adfree-android/releases/latest">
-    <img src="https://img.shields.io/badge/Phiên%20bản-v4.2.0-1877F2?style=for-the-badge&logo=android&logoColor=white" alt="Version v4.2.0" />
+    <img src="https://img.shields.io/badge/Phiên%20bản-v4.2.1-1877F2?style=for-the-badge&logo=android&logoColor=white" alt="Version v4.2.1" />
   </a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
-  <img src="https://img.shields.io/badge/Dung%20lượng-~2.16%20MB-0A58CA?style=for-the-badge" alt="APK Size 2.16 MB" />
+  <img src="https://img.shields.io/badge/Dung%20lượng-~2.54%20MB-0A58CA?style=for-the-badge" alt="APK Size 2.54 MB" />
   <img src="https://img.shields.io/badge/Đa%20ngôn%20ngữ-6%20Ngôn%20ngữ-8E44AD?style=for-the-badge" alt="Multi-Language" />
   <img src="https://img.shields.io/badge/Giấy%20phép-100%25%20Miễn%20phí%20trọn%20đời-2ECC71?style=for-the-badge" alt="100% Free Forever" />
   <img src="https://img.shields.io/badge/Cập%20nhật-Tự%20động%20qua%20GitHub-24292F?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Auto Update" />
@@ -124,7 +124,7 @@
 - ✅ **Không chèn quảng cáo của bên thứ ba**, không bán dữ liệu người dùng.
 
 ### Cài đặt nhanh trong 3 bước
-1. Tải file **`Facebook-AdFree-v4.2.0.apk`** tại [**GitHub Releases**](https://github.com/tranbinhdes/fb-adfree-android/releases/latest).
+1. Tải file **`Facebook-AdFree-v4.2.1.apk`** tại [**GitHub Releases**](https://github.com/tranbinhdes/fb-adfree-android/releases/latest).
 2. Mở file `.apk` vừa tải trên Android (chọn *Cho phép cài đặt ứng dụng không rõ nguồn gốc* nếu máy hỏi).
 3. Mở **FB AdFree** và đăng nhập Facebook của bạn — các phiên bản tiếp theo sẽ tự cập nhật qua GitHub.
 
