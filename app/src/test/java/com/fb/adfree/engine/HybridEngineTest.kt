@@ -132,8 +132,9 @@ class HybridEngineTest {
         )
         assertTrue(script.contains("origFetch.apply(window, arguments)"))
         assertTrue(script.contains("isCommentsScreenOpen"))
-        assertTrue(script.contains("runAutoTranslateIdle"))
-        assertTrue(script.contains("__fbApplyTranslation"))
+        assertFalse(script.contains("runAutoTranslateIdle"))
+        assertFalse(script.contains("__fbApplyTranslation"))
+        assertTrue(script.contains("isReelsActive"))
         assertTrue(script.contains("detectDarkBodyBackground"))
         assertTrue(script.contains("onThemeColorChanged"))
     }
@@ -277,11 +278,6 @@ class HybridEngineTest {
         assertEquals("Tin nhắn từ Hồ Linh", parsedMsgs[0].title)
         assertEquals("Tối nay đi cà phê không?", parsedMsgs[0].body)
         assertEquals("https://www.facebook.com/messages/t/1000555666", parsedMsgs[0].targetUrl)
-
-        val gtxJson = """[[["Xin chào thế giới","Hello world",null,null,1]],null,"en"]"""
-        assertEquals("Xin chào thế giới", FacebookTranslatorHelper.parseTranslateResponse(gtxJson))
-        val viJson = """[[["Xin chào","Xin chào",null,null,1]],null,"vi"]"""
-        assertEquals(null, FacebookTranslatorHelper.parseTranslateResponse(viJson))
     }
 
     @Test
@@ -511,7 +507,7 @@ class HybridEngineTest {
     }
 
     @Test
-    fun appLanguageResolverSupportsAllSixLanguagesAndMultiTargetTranslation() {
+    fun appLanguageResolverSupportsAllSixLanguages() {
         assertEquals("vi", com.fb.adfree.ui.AppLanguageResolver.resolveEffectiveCode("vi"))
         assertEquals("en", com.fb.adfree.ui.AppLanguageResolver.resolveEffectiveCode("en"))
         assertEquals("ja", com.fb.adfree.ui.AppLanguageResolver.resolveEffectiveCode("ja"))
@@ -520,43 +516,15 @@ class HybridEngineTest {
         assertEquals("Home", com.fb.adfree.ui.AppLanguageResolver.stringsFor("en").homeBtn)
         assertEquals("Trang chủ", com.fb.adfree.ui.AppLanguageResolver.stringsFor("vi").homeBtn)
         assertEquals("ホーム", com.fb.adfree.ui.AppLanguageResolver.stringsFor("ja").homeBtn)
-
-        val enTargetJson = """[[["Hello world","Xin chào thế giới",null,null,1]],null,"vi"]"""
-        assertEquals("Hello world", FacebookTranslatorHelper.parseTranslateResponse(enTargetJson, "en"))
-        assertEquals(null, FacebookTranslatorHelper.parseTranslateResponse(enTargetJson, "vi"))
     }
 
     @Test
     fun reelsAdSkipNeverResetsScrollOrDestroysBloksDom() {
-        val script = MetaWebAdShieldScript.buildInjectionScript(
-            UserUxPreferences(
-                autoTranslateAllLanguages = true,
-                aiVideoSubtitlesEnabled = true,
-                appLanguage = "en"
-            )
-        )
+        val script = MetaWebAdShieldScript.buildInjectionScript(UserUxPreferences())
         assertFalse(script.contains("reel.textContent = ''"))
         assertFalse(script.contains("scroller.dispatchEvent(new Event('scroll'))"))
         assertFalse(script.contains("data-fb-reel-ad-collapsed"))
         assertTrue(script.contains("data-fb-reel-ad-skip"))
         assertTrue(script.contains("scroll-snap-align: none !important;"))
-        assertTrue(script.contains("window.__fbAdFreeTargetLang = 'en'"))
-        assertTrue(script.contains("window.__fbAdFreeAiVideoSubs = true"))
-        assertFalse(script.contains("div.vertically-snappable .native-text"))
-        assertTrue(script.contains("div.vertically-snappable, [role=\"tablist\"]"))
-        assertTrue(script.contains("window.__fbHasPlayingVideo"))
-        assertTrue(script.contains("fb-adfree-ai-sub-overlay"))
-        assertTrue(script.contains("parseWebVttOrSrtCues"))
-        assertTrue(script.contains("onTranslateScroll"))
-        assertEquals("Xin chào", FacebookTranslatorHelper.parseClients5Response("""[["Xin chào","en"]]""", "vi"))
-        assertEquals(null, FacebookTranslatorHelper.parseClients5Response("""[["Xin chào","vi"]]""", "vi"))
-
-        // Verify real-world Reels burned-in OCR subtitle filtering (e.g. "About / について" + Facebook chrome noise)
-        val ocrFiltered = VideoFrameAiSubtitleEngine.filterOcrSubtitleText(
-            "Reels\nAbout\nについて\n9,8K\nTheo dõi\n80\n384"
-        )
-        assertEquals("About · について", ocrFiltered)
-        assertTrue(VideoFrameAiSubtitleEngine.needsTranslationForTarget(ocrFiltered, "vi"))
-        assertFalse(VideoFrameAiSubtitleEngine.needsTranslationForTarget("Xin chào Việt Nam", "vi"))
     }
 }

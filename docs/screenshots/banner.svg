@@ -26,7 +26,7 @@
 
   <text x="286" y="132" font-family="Segoe UI, Arial, sans-serif" font-size="56" font-weight="800" fill="#FFFFFF">FB AdFree</text>
   <rect x="576" y="96" width="108" height="38" rx="19" fill="#1877F2" fill-opacity="0.25" stroke="#4599FF" stroke-width="1.5"/>
-  <text x="630" y="121" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#7CC0FF">v4.2.1</text>
+  <text x="630" y="121" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#7CC0FF">v4.3.0</text>
 
   <text x="286" y="178" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="500" fill="#D0D8E8">
     Ad-Free Facebook Browser · ~2.16 MB · Multi-Language · GitHub Auto-Update
@@ -40,7 +40,7 @@
     <text x="590" y="231" text-anchor="middle" fill="#E4E6EB">No Feed / Reels Ads</text>
 
     <rect x="698" y="206" width="214" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.2"/>
-    <text x="805" y="231" text-anchor="middle" fill="#E4E6EB">6 Languages + Auto-Translate</text>
+    <text x="805" y="231" text-anchor="middle" fill="#E4E6EB">6 Interface Languages</text>
 
     <rect x="926" y="206" width="206" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.2"/>
     <text x="1029" y="231" text-anchor="middle" fill="#E4E6EB">Screen-Off Audio Mode</text>

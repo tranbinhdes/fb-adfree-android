@@ -1,4 +1,4 @@
-package com.fb.adfree.engine
+﻿package com.fb.adfree.engine
 
 import com.fb.adfree.data.UserUxPreferences
 import com.fb.adfree.ui.AppLanguageResolver
@@ -244,7 +244,7 @@ object MetaWebAdShieldScript {
     preconnectOrigin('https://scontent.xx.fbcdn.net');
     preconnectOrigin('https://video.xx.fbcdn.net');
 
-    var desiredKey = 'v421_' + (window.__fbAdFreeStickyNav ? '1' : '0') + '_' + (window.__fbAdFreeAiVideoSubs ? '1' : '0');
+    var desiredKey = 'v430_' + (window.__fbAdFreeStickyNav ? '1' : '0');
     var existing = document.getElementById('fb-adfree-style');
     if (existing && existing.getAttribute('data-cfg') === desiredKey) return;
 
@@ -326,50 +326,6 @@ object MetaWebAdShieldScript {
       '  user-select: text !important;',
       '  -webkit-user-select: text !important;',
       '  -webkit-touch-callout: default !important;',
-      '}',
-      '.fb-adfree-tr-box {',
-      '  display: block !important;',
-      '  width: 100% !important;',
-      '  box-sizing: border-box !important;',
-      '  margin: 6px 0 4px 0 !important;',
-      '  padding: 7px 10px !important;',
-      '  border-radius: 10px;',
-      '  font-size: 13.5px;',
-      '  line-height: 1.45;',
-      '  background: rgba(24, 119, 242, 0.09);',
-      '  border-left: 3px solid #1877F2;',
-      '  color: #1C1E21;',
-      '  white-space: pre-wrap;',
-      '  word-break: break-word;',
-      '}',
-      '#fb-adfree-ai-sub-overlay {',
-      '  position: fixed !important;',
-      '  left: 50% !important;',
-      '  bottom: 92px !important;',
-      '  transform: translateX(-50%) !important;',
-      '  max-width: 90vw !important;',
-      '  z-index: 2147483002 !important;',
-      '  pointer-events: none !important;',
-      '  background: rgba(8, 10, 14, 0.84) !important;',
-      '  color: #FFFFFF !important;',
-      '  font-size: 14.5px !important;',
-      '  font-weight: 600 !important;',
-      '  line-height: 1.38 !important;',
-      '  text-align: center !important;',
-      '  padding: 7px 14px !important;',
-      '  border-radius: 10px !important;',
-      '  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45) !important;',
-      '  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9) !important;',
-      '  opacity: 0;',
-      '  transition: opacity 0.16s ease;',
-      '  white-space: pre-wrap !important;',
-      '}',
-      '#fb-adfree-ai-sub-overlay[data-visible="1"] {',
-      '  opacity: 1 !important;',
-      '}',
-      'html[data-fb-dark="1"] .fb-adfree-tr-box {',
-      '  background: rgba(69, 153, 255, 0.14);',
-      '  color: #E4E6EB;',
       '}',
       'html[data-fb-dark="1"] div[style*="background-color: rgb(255, 255, 255)"],',
       'html[data-fb-dark="1"] div[style*="background-color: rgb(231, 243, 255)"],',
@@ -580,7 +536,6 @@ object MetaWebAdShieldScript {
               if (payload && payload.length >= 60 && payload.length <= 450000) {
                 var runIdleHarvest = function() {
                   harvestMp4UrlsFromText(payload);
-                  harvestSubtitleUrlsFromText(payload);
                 };
                 if (window.requestIdleCallback) {
                   window.requestIdleCallback(runIdleHarvest, { timeout: 900 });
@@ -1296,12 +1251,11 @@ object MetaWebAdShieldScript {
         var orgVid = reel.querySelector('video');
         if (orgVid) {
           orgVid.playsInline = true;
-          var r = reel.getBoundingClientRect ? reel.getBoundingClientRect() : null;
-          // Focus full 5G/Wi-Fi bandwidth on active + immediately next Reel so ABR locks 720p/1080p HD!
-          if (!r || (r.top >= -window.innerHeight * 0.4 && r.top <= window.innerHeight * 1.35)) {
+          // Do NOT call getBoundingClientRect() or swap v.src on organic Reels —
+          // swapping src mid-startup resets Chromium's video buffer and causes initial stutter!
+          if (orgVid.preload !== 'auto') {
             orgVid.preload = 'auto';
           }
-          tryUpgradeProgressiveVideoToHd(orgVid);
         }
         continue;
       }
@@ -1659,369 +1613,6 @@ object MetaWebAdShieldScript {
     } catch (_) {}
   }
 
-  // 5c. Universal Auto-Translate (Multi-Language Target, Bloks-safe insertion & scroll-aware)
-  var trSeq = window.__fbTrSeq || 1;
-  var VI_DIACRITICS_RE = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
-  var JA_KANA_RE = /[\u3040-\u30ff]/;
-  var KO_HANGUL_RE = /[\uac00-\ud7af]/;
-  var CJK_RE = /[\u3400-\u9fff]/;
-  var NON_LATIN_LANG_RE = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0e00-\u0e7f\u0400-\u04ff\u0600-\u06ff\u0900-\u097f]/;
-
-  function getTranslationPrefix() {
-    var tl = window.__fbAdFreeTargetLang || 'vi';
-    if (tl === 'en') return 'Translated: ';
-    if (tl === 'ja') return '翻訳: ';
-    if (tl === 'ko') return '번역: ';
-    if (tl === 'zh') return '翻译: ';
-    return 'Dịch: ';
-  }
-
-  function clearAllTranslationNodes() {
-    var oldBoxes = document.querySelectorAll('.fb-adfree-tr-box');
-    for (var r = 0; r < oldBoxes.length; r++) {
-      if (oldBoxes[r].parentNode) oldBoxes[r].parentNode.removeChild(oldBoxes[r]);
-    }
-    document.querySelectorAll('[data-fb-tr-state]').forEach(function(el) {
-      el.removeAttribute('data-fb-tr-state');
-      el.removeAttribute('data-fb-tr-id');
-    });
-  }
-
-  window.__fbApplyTranslation = function(nodeId, translatedText) {
-    try {
-      if (!window.__fbAdFreeAutoTranslate || !nodeId || !translatedText) return;
-      var host = document.querySelector('[data-fb-tr-id="' + nodeId + '"]');
-      if (!host) return;
-      host.setAttribute('data-fb-tr-state', 'done');
-      var anchor = host.closest('div[data-mcomponent="TextArea"]') || host;
-      if (!anchor || !anchor.parentNode) return;
-      var label = getTranslationPrefix() + translatedText;
-      if (anchor.nextElementSibling && anchor.nextElementSibling.getAttribute('data-fb-tr-for') === nodeId) {
-        anchor.nextElementSibling.textContent = label;
-        return;
-      }
-      var box = document.createElement('div');
-      box.className = 'fb-adfree-tr-box';
-      box.setAttribute('data-fb-tr-for', nodeId);
-      box.textContent = label;
-      anchor.parentNode.insertBefore(box, anchor.nextSibling);
-    } catch (_) {}
-  };
-
-  function needsTranslationForTarget(txt, targetLang) {
-    if (!txt) return false;
-    if (/^https?:\/\/\S+$/i.test(txt)) return false;
-    var hasNonLatin = NON_LATIN_LANG_RE.test(txt);
-    if (!hasNonLatin && txt.length < 10) return false;
-    if (hasNonLatin && txt.length < 4) return false;
-
-    if (targetLang === 'vi') {
-      if (VI_DIACRITICS_RE.test(txt)) return false;
-      if (hasNonLatin) return true;
-      var enWords = txt.match(/[A-Za-z]{2,}/g);
-      return !!(enWords && enWords.length >= 3);
-    }
-    if (targetLang === 'en') {
-      return VI_DIACRITICS_RE.test(txt) || hasNonLatin;
-    }
-    if (targetLang === 'ja') {
-      if (JA_KANA_RE.test(txt)) return false;
-      return VI_DIACRITICS_RE.test(txt) || hasNonLatin || ((txt.match(/[A-Za-z]{2,}/g) || []).length >= 3);
-    }
-    if (targetLang === 'ko') {
-      if (KO_HANGUL_RE.test(txt)) return false;
-      return VI_DIACRITICS_RE.test(txt) || hasNonLatin || ((txt.match(/[A-Za-z]{2,}/g) || []).length >= 3);
-    }
-    if (targetLang === 'zh') {
-      if (CJK_RE.test(txt) && !JA_KANA_RE.test(txt) && !KO_HANGUL_RE.test(txt)) return false;
-      return VI_DIACRITICS_RE.test(txt) || hasNonLatin || ((txt.match(/[A-Za-z]{2,}/g) || []).length >= 3);
-    }
-    return false;
-  }
-
-  function runAutoTranslateIdle() {
-    try {
-      if (!window.__fbAdFreeAutoTranslate) {
-        clearAllTranslationNodes();
-        return;
-      }
-      if (window.__fbAdFreeResetTranslations) {
-        window.__fbAdFreeResetTranslations = false;
-        clearAllTranslationNodes();
-      }
-      if (!window.FbAiBridge || !window.FbAiBridge.requestAutoTranslate) return;
-      if (isPostEditorRoute()) return;
-
-      var targetLang = window.__fbAdFreeTargetLang || 'vi';
-      // Never inject inline .fb-adfree-tr-box inside Reels (div.vertically-snappable) because Reels bottom
-      // caption & music rows use fixed/absolute positioning and inline boxes overlap text!
-      // Reels uses the dedicated top Native AI Subtitle Pill instead.
-      var nodes = document.querySelectorAll(
-        'div[data-mcomponent="TextArea"] .native-text, ' +
-        'div[data-tracking-duration-id] .native-text, ' +
-        'div[role="dialog"] .native-text, ' +
-        '[role="article"] div[dir="auto"]'
-      );
-      var UI_CHROME_RE = /^(?:reels|facebook|theo dõi|đang theo dõi|follow|following|thích|like|bình luận|comment|chia sẻ|share|xem thêm|see more|trả lời|reply|được tài trợ|sponsored|\d+[.,]?\d*[kKmM]?|15\+|\d+\s*(?:phút|giờ|ngày|tuần|tháng|năm|m|h|d|w))$/i;
-      var sentCount = 0;
-      var vh = window.innerHeight || 800;
-      for (var i = 0; i < nodes.length && sentCount < 10; i++) {
-        var el = nodes[i];
-        if (el.getAttribute('data-fb-tr-state')) continue;
-        if (el.closest('[data-fb-adfree-hidden="1"], [data-fb-reel-ad="1"], div.vertically-snappable, [role="tablist"], textarea, [contenteditable="true"], .fb-adfree-tr-box')) continue;
-        var rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
-        if (!rect || rect.height < 14 || rect.width < 36 || rect.bottom < -160 || rect.top > vh + 360) continue;
-        var txt = (el.textContent || '').replace(/\s*\.{3}\s*(?:xem thêm|see more)\s*$/i, '').trim();
-        if (!txt || UI_CHROME_RE.test(txt) || /^[♫♪🎵🎶]/.test(txt)) {
-          el.setAttribute('data-fb-tr-state', 'skip');
-          continue;
-        }
-        // On m.facebook.com Bloks, post bodies & Reels captions with "... Xem thêm" are wrapped in div[role="button"]!
-        // Only skip short UI buttons/links; ALWAYS translate real caption/post content.
-        if (el.closest('a[href], button') && txt.length < 18 && !NON_LATIN_LANG_RE.test(txt)) {
-          el.setAttribute('data-fb-tr-state', 'skip');
-          continue;
-        }
-        if (!needsTranslationForTarget(txt, targetLang)) {
-          el.setAttribute('data-fb-tr-state', 'skip');
-          continue;
-        }
-        var id = 'tr_' + (trSeq++);
-        window.__fbTrSeq = trSeq;
-        el.setAttribute('data-fb-tr-state', 'req');
-        el.setAttribute('data-fb-tr-id', id);
-        window.FbAiBridge.requestAutoTranslate(id, txt.slice(0, 680));
-        sentCount++;
-      }
-    } catch (_) {}
-  }
-
-  if (!window.__fbTranslateScrollHooked) {
-    window.__fbTranslateScrollHooked = true;
-    var trScrollTimer = 0;
-    var onTranslateScroll = function() {
-      if (!window.__fbAdFreeAutoTranslate) return;
-      if (trScrollTimer) clearTimeout(trScrollTimer);
-      trScrollTimer = setTimeout(function() {
-        trScrollTimer = 0;
-        runAutoTranslateIdle();
-      }, 280);
-    };
-    window.addEventListener('scroll', onTranslateScroll, { passive: true, capture: true });
-  }
-
-  // 5d. AI Video & Reels Subtitles Engine (WebVTT / TextTracks + XHR Captions + Live DOM Captions -> Target Language)
-  var subPool = window.__fbSubUrlPool || (window.__fbSubUrlPool = []);
-  var subCueCache = window.__fbSubCueCache || (window.__fbSubCueCache = {});
-  var subHideTimer = 0;
-  var subSeq = window.__fbSubSeq || 1;
-  var lastSubRaw = '';
-  var lastSubSeqApplied = '';
-
-  function ensureAiSubtitleOverlay() {
-    var box = document.getElementById('fb-adfree-ai-sub-overlay');
-    if (!box && document.body) {
-      box = document.createElement('div');
-      box.id = 'fb-adfree-ai-sub-overlay';
-      box.setAttribute('data-visible', '0');
-      document.body.appendChild(box);
-    }
-    return box;
-  }
-
-  function hideAiSubtitleOverlay() {
-    var box = document.getElementById('fb-adfree-ai-sub-overlay');
-    if (box) box.setAttribute('data-visible', '0');
-  }
-
-  function harvestSubtitleUrlsFromText(rawText) {
-    if (!rawText || typeof rawText !== 'string' || rawText.length < 24) return;
-    if (rawText.indexOf('.vtt') === -1 && rawText.indexOf('.srt') === -1 && rawText.indexOf('captions_url') === -1 && rawText.indexOf('subtitles_src') === -1) return;
-    try {
-      var re = /"(?:captions_url|subtitles_src|caption_url|subtitle_url|uri)"\s*:\s*"(https?:\\\/\\\/[^"]+(?:\.vtt|\.srt|caption|subtitl)[^"]*)"/gi;
-      var m;
-      while ((m = re.exec(rawText)) !== null) {
-        var clean = m[1].replace(/\\\//g, '/').replace(/\\u0026/g, '&').replace(/&amp;/g, '&');
-        if (clean.indexOf('https://') === 0 && subPool.indexOf(clean) === -1) {
-          subPool.push(clean);
-          if (subPool.length > 24) subPool.shift();
-        }
-      }
-    } catch (_) {}
-  }
-
-  function parseTimestampSec(ts) {
-    var p = ts.replace(',', '.').trim().split(':');
-    if (p.length === 3) return parseFloat(p[0]) * 3600 + parseFloat(p[1]) * 60 + parseFloat(p[2]);
-    if (p.length === 2) return parseFloat(p[0]) * 60 + parseFloat(p[1]);
-    return 0;
-  }
-
-  function parseWebVttOrSrtCues(text) {
-    var cues = [];
-    if (!text) return cues;
-    var blocks = text.replace(/\r/g, '').split(/\n\n+/);
-    for (var i = 0; i < blocks.length; i++) {
-      var lines = blocks[i].trim().split('\n');
-      for (var j = 0; j < lines.length; j++) {
-        var tm = lines[j].match(/(\d{1,2}:\d{2}(?::\d{2})?[.,]\d{3})\s*-->\s*(\d{1,2}:\d{2}(?::\d{2})?[.,]\d{3})/);
-        if (tm) {
-          var start = parseTimestampSec(tm[1]);
-          var end = parseTimestampSec(tm[2]);
-          var body = lines.slice(j + 1).join(' ').replace(/<[^>]+>/g, '').trim();
-          if (body && end > start) cues.push({ start: start, end: end, text: body });
-          break;
-        }
-      }
-    }
-    return cues;
-  }
-
-  function emitVideoSubtitleCandidate(rawCue) {
-    try {
-      if (!window.__fbAdFreeAiVideoSubs || !rawCue) return;
-      var cleaned = String(rawCue).replace(/\s+/g, ' ').trim();
-      if (cleaned.length < 2 || cleaned === lastSubRaw) return;
-      var targetLang = window.__fbAdFreeTargetLang || 'vi';
-      if (!needsTranslationForTarget(cleaned, targetLang)) return;
-      lastSubRaw = cleaned;
-      if (window.FbAiBridge && window.FbAiBridge.requestVideoSubtitleTranslate) {
-        var sid = 'sub_' + (subSeq++);
-        window.__fbSubSeq = subSeq;
-        lastSubSeqApplied = sid;
-        window.FbAiBridge.requestVideoSubtitleTranslate(sid, cleaned.slice(0, 340));
-      }
-    } catch (_) {}
-  }
-
-  window.__fbApplyVideoSubtitle = function(seqId, translatedText) {
-    try {
-      if (!window.__fbAdFreeAiVideoSubs || !translatedText) return;
-      if (lastSubSeqApplied && seqId !== lastSubSeqApplied) return;
-      var box = ensureAiSubtitleOverlay();
-      if (!box) return;
-      box.textContent = translatedText;
-      box.setAttribute('data-visible', '1');
-      if (subHideTimer) clearTimeout(subHideTimer);
-      subHideTimer = setTimeout(hideAiSubtitleOverlay, 4500);
-    } catch (_) {}
-  };
-
-  function bindAiSubtitlesToVideo(video) {
-    if (!video || video.getAttribute('data-fb-sub-bound') === '1') return;
-    video.setAttribute('data-fb-sub-bound', '1');
-
-    var bindTracks = function() {
-      try {
-        if (!video.textTracks) return;
-        for (var t = 0; t < video.textTracks.length; t++) {
-          var tr = video.textTracks[t];
-          if (tr.__fbSubHooked) continue;
-          tr.__fbSubHooked = true;
-          if (window.__fbAdFreeAiVideoSubs && tr.mode === 'disabled') {
-            tr.mode = 'hidden';
-          }
-          tr.addEventListener('cuechange', function() {
-            if (!window.__fbAdFreeAiVideoSubs || video.paused) return;
-            var active = this.activeCues;
-            if (!active || active.length === 0) return;
-            var parts = [];
-            for (var c = 0; c < active.length; c++) {
-              if (active[c] && active[c].text) parts.push(String(active[c].text).replace(/<[^>]+>/g, '').trim());
-            }
-            if (parts.length > 0) emitVideoSubtitleCandidate(parts.join(' '));
-          });
-        }
-      } catch (_) {}
-    };
-
-    var lastTickMs = 0;
-    video.addEventListener('playing', function() {
-      if (!window.__fbAdFreeAiVideoSubs) return;
-      bindTracks();
-      if (subPool.length > 0 && !video.__fbSubFetchedUrl) {
-        var latestUrl = subPool[subPool.length - 1];
-        video.__fbSubFetchedUrl = latestUrl;
-        if (!subCueCache[latestUrl] && typeof window.fetch === 'function') {
-          subCueCache[latestUrl] = [];
-          window.fetch(latestUrl, { credentials: 'include' })
-            .then(function(r) { return r && r.ok ? r.text() : ''; })
-            .then(function(txt) {
-              if (txt) subCueCache[latestUrl] = parseWebVttOrSrtCues(txt);
-            })
-            .catch(function() {});
-        }
-      }
-    }, { passive: true });
-
-    video.addEventListener('pause', hideAiSubtitleOverlay, { passive: true });
-    video.addEventListener('ended', hideAiSubtitleOverlay, { passive: true });
-
-    video.addEventListener('timeupdate', function() {
-      if (!window.__fbAdFreeAiVideoSubs || video.paused) return;
-      var now = Date.now ? Date.now() : 0;
-      if (now - lastTickMs < 260) return;
-      lastTickMs = now;
-      var url = video.__fbSubFetchedUrl;
-      var cues = url ? subCueCache[url] : null;
-      if (cues && cues.length > 0) {
-        var ct = video.currentTime || 0;
-        for (var k = 0; k < cues.length; k++) {
-          if (ct >= cues[k].start && ct <= cues[k].end) {
-            emitVideoSubtitleCandidate(cues[k].text);
-            return;
-          }
-        }
-      }
-      // Fallback: inspect live DOM caption overlays rendered inside the video container
-      var host = video.closest('div.vertically-snappable, div[data-tracking-duration-id], [role="article"]') || video.parentElement;
-      if (host) {
-        var capNodes = host.querySelectorAll('[aria-live="polite"], [data-testid*="caption"], [class*="caption"], [class*="subtitle"]');
-        for (var ci = 0; ci < capNodes.length; ci++) {
-          var ctTxt = (capNodes[ci].textContent || '').trim();
-          if (ctTxt.length >= 2 && ctTxt.length <= 240) {
-            emitVideoSubtitleCandidate(ctTxt);
-            break;
-          }
-        }
-      }
-    }, { passive: true });
-  }
-
-  window.__fbHasPlayingVideo = function() {
-    try {
-      var vids = document.querySelectorAll('video');
-      var vh = window.innerHeight || 800;
-      for (var i = 0; i < vids.length; i++) {
-        var v = vids[i];
-        if (v.paused || v.ended || v.readyState < 2) continue;
-        var r = v.getBoundingClientRect ? v.getBoundingClientRect() : null;
-        if (r && r.width >= 140 && r.height >= 140 && r.bottom > 60 && r.top < vh - 60) {
-          return true;
-        }
-      }
-    } catch (_) {}
-    return false;
-  };
-
-  function syncAiVideoSubtitlesPass() {
-    if (!window.__fbAdFreeAiVideoSubs) {
-      hideAiSubtitleOverlay();
-      return;
-    }
-    var vids = document.querySelectorAll('video');
-    for (var i = 0; i < vids.length; i++) {
-      var v = vids[i];
-      if (v.getAttribute('data-fb-sub-bound') !== '1') {
-        bindAiSubtitlesToVideo(v);
-      }
-      // If the video was already playing before user toggled AI Subtitles ON, trigger track/sub binding immediately!
-      if (!v.paused && !v.ended) {
-        try { v.dispatchEvent(new Event('playing')); } catch (_) {}
-      }
-    }
-  }
-
   // 6. Edge-to-Edge Status Bar Theme Sync & One-Shot SSR Script Scanner
   var lastReportedColor = '';
   function hasVisibleReelPlayer() {
@@ -2285,12 +1876,13 @@ object MetaWebAdShieldScript {
     // Skip ALL heavy scans & idle DOM reads while a Comment sheet / Post Editor / Dialog is open so comments open instantaneously with zero freeze!
     var hasOpenDialog = isComposerOrDialogOpen();
     if (hasOpenDialog) {
-      if (window.__fbAdFreeAutoTranslate && !isPostEditorRoute()) {
-        setTimeout(runAutoTranslateIdle, 180);
-      }
       return;
     }
-    scanFeedUnitsInRoot(document);
+    var isReelsActive = document.documentElement.getAttribute('data-fb-reels') === '1' ||
+      (window.location.pathname || '').indexOf('/reel') === 0;
+    if (!isReelsActive) {
+      scanFeedUnitsInRoot(document);
+    }
     processReelSlides(document);
     if (window.requestIdleCallback) {
       window.requestIdleCallback(function() {
@@ -2300,8 +1892,6 @@ object MetaWebAdShieldScript {
         scanInitialScriptsOnce();
         recordViewedContentIdle();
         detectUnreadBadgesIdle();
-        runAutoTranslateIdle();
-        syncAiVideoSubtitlesPass();
       }, { timeout: 220 });
     } else {
       setTimeout(function() {
@@ -2311,8 +1901,6 @@ object MetaWebAdShieldScript {
         scanInitialScriptsOnce();
         recordViewedContentIdle();
         detectUnreadBadgesIdle();
-        runAutoTranslateIdle();
-        syncAiVideoSubtitlesPass();
       }, 90);
     }
   }
@@ -2321,8 +1909,6 @@ object MetaWebAdShieldScript {
     ensureBaseStyles();
     document.querySelectorAll('[data-fb-checked="1"]').forEach(function(el) { el.removeAttribute('data-fb-checked'); });
     runIncrementalPass();
-    runAutoTranslateIdle();
-    syncAiVideoSubtitlesPass();
   };
 
   var passTimerId = 0;
@@ -2348,7 +1934,7 @@ object MetaWebAdShieldScript {
 
   function onSpaRouteChanged() {
     lastSyncedPath = '';
-    tabSwitchFastLaneUntilMs = (Date.now ? Date.now() : 0) + 90;
+    tabSwitchFastLaneUntilMs = (Date.now ? Date.now() : 0) + 220;
     scheduleIncrementalPass();
   }
 
