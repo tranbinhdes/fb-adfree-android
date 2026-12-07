@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/tranbinhdes/fb-adfree-android/releases/latest">
-    <img src="https://img.shields.io/badge/Phiên%20bản-v4.1.0-1877F2?style=for-the-badge&logo=android&logoColor=white" alt="Version v4.1.0" />
+    <img src="https://img.shields.io/badge/Phiên%20bản-v4.2.0-1877F2?style=for-the-badge&logo=android&logoColor=white" alt="Version v4.2.0" />
   </a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Dung%20lượng-~2.16%20MB-0A58CA?style=for-the-badge" alt="APK Size 2.16 MB" />
@@ -79,7 +79,8 @@
 
 ### 1. 🌐 Hỗ trợ Đa ngôn ngữ & Dịch tự động toàn bộ ngôn ngữ
 - **6 lựa chọn ngôn ngữ giao diện**: **Tự động theo máy**, **Tiếng Việt**, **English**, **日本語 (Nhật)**, **한국어 (Hàn)** và **中文 (Trung)** — chuyển đổi ngay lập tức không cần khởi động lại app.
-- **Dịch tự động toàn bộ ngôn ngữ**: Tự động dịch bài viết & bình luận ngoại ngữ sang đúng ngôn ngữ bạn đang chọn ngay bên dưới nội dung gốc.
+- **Dịch tự động toàn bộ ngôn ngữ**: Tự động dịch bài viết & bình luận ngoại ngữ sang đúng ngôn ngữ bạn đang chọn ngay bên dưới nội dung gốc (hỗ trợ dịch khi cuộn & có máy chủ dịch dự phòng).
+- **AI Phụ đề cho Video & Reels ngoại ngữ (Mới trong v4.2.0)**: Tự động nhận diện phụ đề từ video/Reels tiếng nước ngoài (`textTracks`, `.vtt`/`.srt` và caption overlay), dịch tức thì sang ngôn ngữ bạn đang chọn và hiển thị phụ đề nổi sắc nét ngay trên màn hình.
 
 ### 2. 🛡️ Lá chắn AI chặn quảng cáo & dọn sạch Bảng tin
 - **Chặn bài viết *Được tài trợ (Sponsored)*** đa ngôn ngữ ngay trên thiết bị.
@@ -123,7 +124,7 @@
 - ✅ **Không chèn quảng cáo của bên thứ ba**, không bán dữ liệu người dùng.
 
 ### Cài đặt nhanh trong 3 bước
-1. Tải file **`Facebook-AdFree-v4.1.0.apk`** tại [**GitHub Releases**](https://github.com/tranbinhdes/fb-adfree-android/releases/latest).
+1. Tải file **`Facebook-AdFree-v4.2.0.apk`** tại [**GitHub Releases**](https://github.com/tranbinhdes/fb-adfree-android/releases/latest).
 2. Mở file `.apk` vừa tải trên Android (chọn *Cho phép cài đặt ứng dụng không rõ nguồn gốc* nếu máy hỏi).
 3. Mở **FB AdFree** và đăng nhập Facebook của bạn — các phiên bản tiếp theo sẽ tự cập nhật qua GitHub.
 

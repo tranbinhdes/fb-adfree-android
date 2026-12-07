@@ -43,25 +43,57 @@ object FacebookTranslatorHelper {
         }
 
         val encoded = runCatching { URLEncoder.encode(clean, "UTF-8") }.getOrNull() ?: return null
-        val url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=$tl&dt=t&q=$encoded"
-        val body = runCatching {
+        val primaryUrl = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=$tl&dt=t&q=$encoded"
+        val primaryBody = fetchBody(primaryUrl)
+        var translated = if (primaryBody.isNotBlank()) parseTranslateResponse(primaryBody, tl) else null
+
+        if (translated.isNullOrBlank()) {
+            val fallbackUrl = "https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=$tl&q=$encoded"
+            val fallbackBody = fetchBody(fallbackUrl)
+            if (fallbackBody.isNotBlank()) {
+                translated = parseClients5Response(fallbackBody, tl)
+            }
+        }
+
+        val finalText = translated?.trim() ?: return null
+        if (finalText.isBlank() || finalText.equals(clean, ignoreCase = true)) return null
+
+        synchronized(cache) {
+            cache.put(cacheKey, finalText)
+        }
+        return finalText
+    }
+
+    private fun fetchBody(url: String): String {
+        return runCatching {
             val req = Request.Builder()
                 .url(url)
                 .header("User-Agent", MetaWebAdShieldScript.MOBILE_TOUCH_USER_AGENT)
+                .header("Accept", "application/json,text/plain,*/*")
                 .build()
             httpClient.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) "" else resp.body?.string().orEmpty()
             }
         }.getOrDefault("")
+    }
 
-        if (body.isBlank()) return null
-        val translated = parseTranslateResponse(body, tl) ?: return null
-        if (translated.equals(clean, ignoreCase = true)) return null
-
-        synchronized(cache) {
-            cache.put(cacheKey, translated)
-        }
-        return translated
+    internal fun parseClients5Response(jsonBody: String, targetLang: String = "vi"): String? {
+        return runCatching {
+            val root = JSONArray(jsonBody)
+            if (root.length() == 0) return null
+            val first = root.opt(0)
+            val normalizedTarget = targetLang.lowercase().substringBefore("-")
+            when (first) {
+                is JSONArray -> {
+                    val text = first.optString(0).trim()
+                    val detected = first.optString(1).lowercase().substringBefore("-")
+                    if (detected.isNotBlank() && detected == normalizedTarget) return null
+                    text.takeIf { it.isNotBlank() }
+                }
+                is String -> first.trim().takeIf { it.isNotBlank() }
+                else -> null
+            }
+        }.getOrNull()
     }
 
     internal fun parseTranslateResponse(jsonBody: String, targetLang: String = "vi"): String? {

@@ -17,6 +17,7 @@ data class UserUxPreferences(
     val disableFeedVideoAutoplay: Boolean = false,
     val hideStoriesTray: Boolean = false,
     val autoTranslateAllLanguages: Boolean = false,
+    val aiVideoSubtitlesEnabled: Boolean = false,
     val themeMode: String = "auto", // "auto", "light", "dark"
     val appLanguage: String = "auto", // "auto", "vi", "en", "ja", "ko", "zh"
     val textZoomPercent: Int = 100,
@@ -50,6 +51,7 @@ class UiPreferencesStore(private val filesDir: File) {
                 disableFeedVideoAutoplay = json.optBoolean("disableFeedVideoAutoplay", false),
                 hideStoriesTray = json.optBoolean("hideStoriesTray", false),
                 autoTranslateAllLanguages = json.optBoolean("autoTranslateAllLanguages", false),
+                aiVideoSubtitlesEnabled = json.optBoolean("aiVideoSubtitlesEnabled", false),
                 themeMode = json.optString("themeMode", "auto").takeIf { it in setOf("auto", "light", "dark") } ?: "auto",
                 appLanguage = json.optString("appLanguage", "auto").takeIf { it in setOf("auto", "vi", "en", "ja", "ko", "zh") } ?: "auto",
                 textZoomPercent = json.optInt("textZoomPercent", 100).coerceIn(90, 120),
@@ -77,6 +79,7 @@ class UiPreferencesStore(private val filesDir: File) {
                 .put("disableFeedVideoAutoplay", prefs.disableFeedVideoAutoplay)
                 .put("hideStoriesTray", prefs.hideStoriesTray)
                 .put("autoTranslateAllLanguages", prefs.autoTranslateAllLanguages)
+                .put("aiVideoSubtitlesEnabled", prefs.aiVideoSubtitlesEnabled)
                 .put("themeMode", prefs.themeMode)
                 .put("appLanguage", prefs.appLanguage)
                 .put("textZoomPercent", prefs.textZoomPercent.coerceIn(90, 120))

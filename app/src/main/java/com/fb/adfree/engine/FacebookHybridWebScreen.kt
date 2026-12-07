@@ -502,6 +502,21 @@ fun FacebookHybridWebScreen(
                         )
                     }
                 }
+            },
+            onVideoSubtitleTranslateCallback = { seqId, rawText ->
+                if (!viewModel.uxPrefs.value.aiVideoSubtitlesEnabled) return@FbAiJavascriptBridge
+                val targetLang = AppLanguageResolver.resolveEffectiveCode(viewModel.uxPrefs.value.appLanguage)
+                coroutineScope.launch(Dispatchers.IO) {
+                    val translated = FacebookTranslatorHelper.translateToLanguage(rawText, targetLang) ?: return@launch
+                    val safeId = JSONObject.quote(seqId)
+                    val safeTr = JSONObject.quote(translated)
+                    mainHandler.post {
+                        webViewRef?.evaluateJavascript(
+                            "if(window.__fbApplyVideoSubtitle){window.__fbApplyVideoSubtitle($safeId,$safeTr);}",
+                            null
+                        )
+                    }
+                }
             }
         )
     }
@@ -628,6 +643,8 @@ fun FacebookHybridWebScreen(
         uxPrefs.disableFeedVideoAutoplay,
         uxPrefs.hideStoriesTray,
         uxPrefs.autoTranslateAllLanguages,
+        uxPrefs.aiVideoSubtitlesEnabled,
+        uxPrefs.appLanguage,
         uxPrefs.textZoomPercent
     ) {
         val wv = webViewRef ?: return@LaunchedEffect
@@ -1325,6 +1342,7 @@ fun FacebookHybridWebScreen(
                 onToggleDisableAutoplay = viewModel::setDisableFeedVideoAutoplay,
                 onToggleHideStories = viewModel::setHideStoriesTray,
                 onToggleAutoTranslate = viewModel::setAutoTranslateAllLanguages,
+                onToggleAiVideoSubtitles = viewModel::setAiVideoSubtitlesEnabled,
                 onSelectTextZoom = viewModel::setTextZoomPercent,
                 onTogglePhoneNotifications = { enabled ->
                     viewModel.setPhoneNotificationsEnabled(enabled)
@@ -1854,6 +1872,7 @@ private fun AiShieldAndSettingsDialog(
     onToggleDisableAutoplay: (Boolean) -> Unit,
     onToggleHideStories: (Boolean) -> Unit,
     onToggleAutoTranslate: (Boolean) -> Unit,
+    onToggleAiVideoSubtitles: (Boolean) -> Unit,
     onSelectTextZoom: (Int) -> Unit,
     onTogglePhoneNotifications: (Boolean) -> Unit,
     onSendTestNotification: () -> Unit,
@@ -1952,9 +1971,16 @@ private fun AiShieldAndSettingsDialog(
 
                 UxSettingToggleRow(
                     title = "Dịch tự động toàn bộ ngôn ngữ",
-                    subtitle = "Tự động dịch bài viết & bình luận ngoại ngữ (Anh, Nhật, Hàn, Trung...) sang Tiếng Việt",
+                    subtitle = "Tự động dịch bài viết & bình luận ngoại ngữ sang ngôn ngữ đang chọn",
                     checked = uxPrefs.autoTranslateAllLanguages,
                     onCheckedChange = onToggleAutoTranslate
+                )
+
+                UxSettingToggleRow(
+                    title = "AI Phụ đề cho Video & Reels ngoại ngữ",
+                    subtitle = "Tự động nhận diện phụ đề video tiếng nước ngoài và dịch trực tiếp lên màn hình",
+                    checked = uxPrefs.aiVideoSubtitlesEnabled,
+                    onCheckedChange = onToggleAiVideoSubtitles
                 )
 
                 UxSettingToggleRow(
@@ -2099,7 +2125,7 @@ private fun AiShieldAndSettingsDialog(
 
                 HorizontalDivider(color = palette.divider)
                 Text(
-                    text = "FB AdFree v4.1.0 · ${strings.freeForeverNote}",
+                    text = "FB AdFree v4.2.0 · ${strings.freeForeverNote}",
                     style = MaterialTheme.typography.labelSmall,
                     color = palette.textSecondary
                 )
@@ -2152,7 +2178,7 @@ private fun AboutAndDisclaimerDialog(
                                 color = palette.textPrimary
                             )
                             Text(
-                                text = strings.versionPrefix("4.1.0"),
+                                text = strings.versionPrefix("4.2.0"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = palette.textSecondary
                             )

@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/tranbinhdes/fb-adfree-android/releases/latest">
-    <img src="https://img.shields.io/badge/Version-v4.1.0-1877F2?style=for-the-badge&logo=android&logoColor=white" alt="Version v4.1.0" />
+    <img src="https://img.shields.io/badge/Version-v4.2.0-1877F2?style=for-the-badge&logo=android&logoColor=white" alt="Version v4.2.0" />
   </a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Size-~2.16%20MB-0A58CA?style=for-the-badge" alt="APK Size 2.16 MB" />
@@ -63,7 +63,7 @@
 
 ## ✨ Full Feature List
 
-1. **Multi-Language UI & Universal Auto-Translate**: Instant switching across **Auto (System), Vietnamese, English, Japanese (日本語), Korean (한국어), and Chinese (中文)**, plus automatic inline translation of foreign posts & comments into your selected language.
+1. **Multi-Language UI, Universal Auto-Translate & AI Video Subtitles**: Instant switching across **Auto (System), Vietnamese, English, Japanese (日本語), Korean (한국어), and Chinese (中文)**, automatic inline translation for foreign posts/comments, and real-time **AI Subtitles overlay** for foreign-language Videos & Reels (`textTracks`, `.vtt`/`.srt`, and live captions).
 2. **On-Device Ad-Shield & Feed Cleaner**: Blocks multi-language Sponsored posts, auto-skips Reels ads, and optionally hides *Suggested for you*, *People you may know*, *Feed Reels tray*, and *Stories tray*.
 3. **100% Unified Facebook UI**: Automatically syncs all native menus, dialogs, and system bars with Facebook's live Light/Dark theme, with pinned Facebook toolbar, font scaling (`90%–120%`), and Desktop mode (`www.facebook.com`).
 4. **Screen-Off Audio Mode & HD Media**: Dedicated button blacks out the screen to play Reels/Videos audio-only with `mediaPlayback` foreground service keeping network alive (double-tap to wake; physical Power button still pauses normally), plus HD 720p/1080p unlock and auto-no-loop for videos `> 15 min`.

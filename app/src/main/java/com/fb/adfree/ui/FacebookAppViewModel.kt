@@ -544,6 +544,9 @@ class FacebookAppViewModel(
     fun setAutoTranslateAllLanguages(enabled: Boolean) =
         updateUxPrefAsync { it.copy(autoTranslateAllLanguages = enabled) }
 
+    fun setAiVideoSubtitlesEnabled(enabled: Boolean) =
+        updateUxPrefAsync { it.copy(aiVideoSubtitlesEnabled = enabled) }
+
     fun setThemeMode(mode: String) {
         val safe = if (mode in setOf("auto", "light", "dark")) mode else "auto"
         updateUxPrefAsync { it.copy(themeMode = safe) }

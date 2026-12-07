@@ -525,4 +525,27 @@ class HybridEngineTest {
         assertEquals("Hello world", FacebookTranslatorHelper.parseTranslateResponse(enTargetJson, "en"))
         assertEquals(null, FacebookTranslatorHelper.parseTranslateResponse(enTargetJson, "vi"))
     }
+
+    @Test
+    fun reelsAdSkipNeverResetsScrollOrDestroysBloksDom() {
+        val script = MetaWebAdShieldScript.buildInjectionScript(
+            UserUxPreferences(
+                autoTranslateAllLanguages = true,
+                aiVideoSubtitlesEnabled = true,
+                appLanguage = "en"
+            )
+        )
+        assertFalse(script.contains("reel.textContent = ''"))
+        assertFalse(script.contains("scroller.dispatchEvent(new Event('scroll'))"))
+        assertTrue(script.contains("data-fb-reel-ad-collapsed"))
+        assertTrue(script.contains("data-fb-reel-ad-skip"))
+        assertTrue(script.contains("scroll-snap-align: none !important;"))
+        assertTrue(script.contains("window.__fbAdFreeTargetLang = 'en'"))
+        assertTrue(script.contains("window.__fbAdFreeAiVideoSubs = true"))
+        assertTrue(script.contains("fb-adfree-ai-sub-overlay"))
+        assertTrue(script.contains("parseWebVttOrSrtCues"))
+        assertTrue(script.contains("onTranslateScroll"))
+        assertEquals("Xin chào", FacebookTranslatorHelper.parseClients5Response("""[["Xin chào","en"]]""", "vi"))
+        assertEquals(null, FacebookTranslatorHelper.parseClients5Response("""[["Xin chào","vi"]]""", "vi"))
+    }
 }

@@ -32,7 +32,8 @@ class FbAiJavascriptBridge(
     private val onWebNotificationCallback: (title: String, body: String, url: String) -> Unit = { _, _, _ -> },
     private val onNotificationsPayloadCallback: (rawHtml: String, allowNotify: Boolean) -> Unit = { _, _ -> },
     private val onMessagesPayloadCallback: (rawHtml: String, allowNotify: Boolean) -> Unit = { _, _ -> },
-    private val onTranslateRequestCallback: (nodeId: String, rawText: String) -> Unit = { _, _ -> }
+    private val onTranslateRequestCallback: (nodeId: String, rawText: String) -> Unit = { _, _ -> },
+    private val onVideoSubtitleTranslateCallback: (seqId: String, rawText: String) -> Unit = { _, _ -> }
 ) {
 
     private val lock = Any()
@@ -219,6 +220,15 @@ class FbAiJavascriptBridge(
         val txt = rawText?.trim().orEmpty().take(700)
         if (id.isNotBlank() && txt.length >= 4) {
             onTranslateRequestCallback(id, txt)
+        }
+    }
+
+    @JavascriptInterface
+    fun requestVideoSubtitleTranslate(seqId: String?, rawText: String?) {
+        val id = seqId?.trim().orEmpty().take(40)
+        val txt = rawText?.trim().orEmpty().take(360)
+        if (id.isNotBlank() && txt.length >= 2) {
+            onVideoSubtitleTranslateCallback(id, txt)
         }
     }
 
