@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Antigravity Project\\fb-adfree-android\\.archify\\architecture-fb-adfree-20261205-154000\\candidate.json",
+    "sha256": "54526f75a0f070ec8e57b65f49899c766065eb3621ef4833eadc7208ea755855",
+    "bytes": 5441
+  },
+  "artifact": {
+    "path": "D:\\Antigravity Project\\fb-adfree-android\\docs\\architecture\\fb-adfree-architecture.html",
+    "sha256": "be43751855544e4e976e5ae2b67d3a8ee62c4e8c8ce493a0e9fa050367475af7",
+    "bytes": 959050
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Antigravity Project\\fb-adfree-android\\docs\\architecture\\fb-adfree-architecture.finalize.json",
+    "summaryReceipt": "D:\\Antigravity Project\\fb-adfree-android\\docs\\architecture\\fb-adfree-architecture.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Antigravity Project\\fb-adfree-android\\docs\\architecture\\fb-adfree-architecture.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.4",
+    "availableVersion": "3.3.4",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-04T20:53:10.357Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 43045,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "repo-cache",
+            "from": "repository",
+            "to": "disk_cache",
+            "label": "Cache-first snapshot",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "right": {
+            "id": "vm-update",
+            "from": "viewmodel",
+            "to": "self_update",
+            "label": "Check &amp; install APK",
+            "collectionIndex": 10,
+            "artifactIndex": 11
+          },
+          "point": [
+            617,
+            458
+          ]
+        }
+      ],
+      "detours": [],
+      "truncated": false
+    },
+    "hints": [
+      "repository → disk_cache crosses viewmodel → self_update: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

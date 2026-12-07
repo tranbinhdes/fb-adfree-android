@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "FB AdFree Native Android Architecture",
+    "output": "docs/architecture/fb-adfree-architecture.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "frontend": { "label": "Compose UI & Screens" },
+        "backend": { "label": "On-Device Engines & Gateway" },
+        "database": { "label": "Encrypted & Disk Stores" },
+        "security": { "label": "Stealth & Safety Gates" },
+        "external": { "label": "User & Remote Endpoints" }
+      }
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "Android User",
+      "sublabel": "Daily feed, stories, reels",
+      "icon": "person"
+    },
+    {
+      "id": "compose_ui",
+      "type": "frontend",
+      "label": "Compose UI Shell",
+      "sublabel": "9 native screens, zero WebView",
+      "tag": "Jetpack Compose M3"
+    },
+    {
+      "id": "viewmodel",
+      "type": "frontend",
+      "label": "FacebookAppViewModel",
+      "sublabel": "StateFlow UI & MetaLinkPolicy"
+    },
+    {
+      "id": "repository",
+      "type": "backend",
+      "label": "FacebookRepository",
+      "sublabel": "Cache-first & checkpoint gate",
+      "tag": "GuestSandbox + Live"
+    },
+    {
+      "id": "ai_filter",
+      "type": "backend",
+      "label": "LocalAiAdFilter",
+      "sublabel": "On-device SGD + NFC",
+      "tag": "100% Offline AI"
+    },
+    {
+      "id": "ai_store",
+      "type": "database",
+      "label": "AdModelAdaptationStore",
+      "sublabel": "ad_model_adaptation.json"
+    },
+    {
+      "id": "session_store",
+      "type": "database",
+      "label": "FileSessionStore",
+      "sublabel": "AES-GCM encrypted session",
+      "tag": "Keystore AES-GCM"
+    },
+    {
+      "id": "disk_cache",
+      "type": "database",
+      "label": "DiskCacheStore",
+      "sublabel": "AI-filtered feed snapshot"
+    },
+    {
+      "id": "stealth_gateway",
+      "type": "security",
+      "label": "Stealth Gateway",
+      "sublabel": "Paced OkHttp + UUID + AdBlock",
+      "tag": "Checkpoint Breaker"
+    },
+    {
+      "id": "device_id",
+      "type": "database",
+      "label": "DeviceIdentityStore",
+      "sublabel": "Persisted RFC-4122 UUID"
+    },
+    {
+      "id": "meta_api",
+      "type": "external",
+      "label": "Meta Endpoints",
+      "sublabel": "b-graph, b-api, mbasic, fbcdn",
+      "icon": "cloud"
+    },
+    {
+      "id": "self_update",
+      "type": "backend",
+      "label": "SelfUpdateManager",
+      "sublabel": "SHA-256 + FileProvider"
+    },
+    {
+      "id": "update_host",
+      "type": "external",
+      "label": "Update Manifest Host",
+      "sublabel": "HTTPS JSON + signed APK",
+      "icon": "cloud"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Android App Sandbox (com.fb.adfree)",
+      "wraps": ["compose_ui", "viewmodel", "repository", "ai_filter", "ai_store", "session_store", "disk_cache", "stealth_gateway", "device_id", "self_update"]
+    },
+    {
+      "kind": "security-group",
+      "label": "On-Device AI & Stealth Safety Perimeter",
+      "wraps": ["ai_filter", "stealth_gateway", "session_store"]
+    }
+  ],
+  "connections": [
+    { "id": "user-ui", "from": "user", "to": "compose_ui", "label": "Touch & Guest/Cookie", "variant": "emphasis" },
+    { "id": "ui-vm", "from": "compose_ui", "to": "viewmodel", "label": "UI intents & StateFlow" },
+    { "id": "vm-repo", "from": "viewmodel", "to": "repository", "label": "Feed, actions, report ad", "variant": "emphasis" },
+    { "id": "repo-ai", "from": "repository", "to": "ai_filter", "label": "Filter & SGD learn" },
+    { "id": "ai-store-rw", "from": "ai_filter", "to": "ai_store", "label": "Load/save deltas", "variant": "dashed" },
+    { "id": "repo-session", "from": "repository", "to": "session_store", "label": "AES-GCM session", "variant": "security" },
+    { "id": "repo-cache", "from": "repository", "to": "disk_cache", "label": "Cache-first snapshot", "variant": "dashed" },
+    { "id": "repo-gateway", "from": "repository", "to": "stealth_gateway", "label": "Paced GraphQL/mbasic", "variant": "security" },
+    { "id": "gateway-uuid", "from": "stealth_gateway", "to": "device_id", "label": "RFC-4122 UUID" },
+    { "id": "gateway-meta", "from": "stealth_gateway", "to": "meta_api", "label": "Sanitized HTTPS", "variant": "security" },
+    { "id": "vm-update", "from": "viewmodel", "to": "self_update", "label": "Check & install APK" },
+    { "id": "update-host-conn", "from": "self_update", "to": "update_host", "label": "HTTPS manifest + SHA-256" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Native UI (Zero WebView)",
+      "items": [
+        "9 core Facebook screens built in Jetpack Compose M3",
+        "External links validated by MetaLinkPolicy before ACTION_VIEW"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Continual Local AI Shield",
+      "items": [
+        "Offline Logistic Regression + NFC + spaced-letter de-obfuscation",
+        "Online SGD adaptation from Hide / Report as Ad persisted locally"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Anti-Checkpoint Stealth",
+      "items": [
+        "GuestSandbox (0 network calls) + Safe Session Cookie primary login",
+        "Zero okhttp UA leaks; CheckpointCircuitBreaker halts on 405/190"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+    "permissions":  {
+                        "allow":  [
+                                      "Read",
+                                      "Edit",
+                                      "Write",
+                                      "Glob",
+                                      "Grep",
+                                      "Bash(./gradlew:*)",
+                                      "Bash(.\\gradlew.bat:*)",
+                                      "Bash(git status)",
+                                      "Bash(git diff:*)"
+                                  ],
+                        "deny":  [
+                                     "Read(.env)",
+                                     "Edit(.env)",
+                                     "Write(.env)",
+                                     "Read(keystore/*)",
+                                     "Edit(keystore/*)",
+                                     "Write(keystore/*)",
+                                     "Read(*.jks)",
+                                     "Read(*.keystore)"
+                                 ]
+                    },
+    "hooks":  {
+                  "PreToolUse":  [
+                                     {
+                                         "matcher":  "Edit|Write",
+                                         "hooks":  [
+                                                       {
+                                                           "type":  "command",
+                                                           "command":  "powershell -NoProfile -Command \"$in = [Console]::In.ReadToEnd(); if ($in -match \u0027(\\.env|secrets\\.json|keystore|\\.jks|\\.keystore)\u0027) { Write-Error \u0027Blocked edit to sensitive file by claude-code-setup guard\u0027; exit 2 }\""
+                                                       }
+                                                   ]
+                                     }
+                                 ]
+              }
+}

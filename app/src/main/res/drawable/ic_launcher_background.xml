@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Deep Diagonal Sapphire-to-Azure Flagship Gradient -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="12"
+                android:startY="8"
+                android:endX="96"
+                android:endY="100"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#3594FF" />
+                <item android:offset="0.46" android:color="#1877F2" />
+                <item android:offset="1.0" android:color="#083B8A" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Soft Top-Left Luminous Specular Glow -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="28"
+                android:centerY="22"
+                android:gradientRadius="64"
+                android:type="radial">
+                <item android:offset="0.0" android:color="#4282C8FF" />
+                <item android:offset="0.65" android:color="#123890FF" />
+                <item android:offset="1.0" android:color="#001877F2" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle Precision Glass Aura Ring -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#16FFFFFF"
+        android:strokeWidth="1.1"
+        android:pathData="M54,20 A34,34 0 1,1 53.99,20 Z" />
+</vector>

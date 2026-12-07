@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "095da509-9d8c-4f74-8037-950e044d9689",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\Antigravity Project\\fb-adfree-android\\.archify\\architecture-fb-adfree-20261205-154000\\candidate.json",
+  "output": "D:\\Antigravity Project\\fb-adfree-android\\docs\\architecture\\fb-adfree-architecture.html",
+  "specification": {
+    "sha256": "54526f75a0f070ec8e57b65f49899c766065eb3621ef4833eadc7208ea755855",
+    "bytes": 5441
+  },
+  "artifact": {
+    "sha256": "be43751855544e4e976e5ae2b67d3a8ee62c4e8c8ce493a0e9fa050367475af7",
+    "bytes": 959050
+  }
+}
