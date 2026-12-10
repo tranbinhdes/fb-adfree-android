@@ -2,6 +2,7 @@ package com.fb.adfree
 
 import android.app.UiModeManager
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color as AndroidColor
 import android.os.Build
 import android.os.Bundle
@@ -40,9 +41,16 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val isSystemDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        val initialBarStyle = if (isSystemDark) {
+            SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+        } else {
+            SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+        }
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+            statusBarStyle = initialBarStyle,
+            navigationBarStyle = initialBarStyle
         )
         super.onCreate(savedInstanceState)
         FacebookNotificationHelper.ensureChannels(applicationContext)
@@ -99,8 +107,15 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleNotificationIntent(intent: Intent?) {
-        val targetUrl = intent?.getStringExtra(FacebookNotificationHelper.EXTRA_OPEN_URL)
+        if (intent == null) return
+        // Never replay an old notification URL when the user reopens the app from Recents
+        if ((intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) {
+            intent.removeExtra(FacebookNotificationHelper.EXTRA_OPEN_URL)
+            return
+        }
+        val targetUrl = intent.getStringExtra(FacebookNotificationHelper.EXTRA_OPEN_URL)
         if (!targetUrl.isNullOrBlank() && targetUrl.startsWith("http")) {
+            intent.removeExtra(FacebookNotificationHelper.EXTRA_OPEN_URL)
             viewModel.requestPendingWebUrl(targetUrl)
         }
     }

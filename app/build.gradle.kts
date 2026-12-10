@@ -12,8 +12,8 @@ android {
         applicationId = "com.fb.adfree"
         minSdk = 26
         targetSdk = 35
-        versionCode = 38
-        versionName = "4.3.1"
+        versionCode = 39
+        versionName = "4.3.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -77,8 +77,15 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.animation:animation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
+
+    // Modern Jetpack Compose UI Libraries (Frosted Glass Haze, Unstyled Primitives, Async Media)
+    implementation("dev.chrisbanes.haze:haze:1.0.2")
+    implementation("dev.chrisbanes.haze:haze-materials:1.0.2")
+    implementation("com.composables:core:1.19.1")
+    implementation("io.coil-kt:coil-compose:2.7.0")
 
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")

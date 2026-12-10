@@ -1321,7 +1321,8 @@ object MetaWebAdShieldScript {
       }
     }
 
-    var buttons = (root || document).querySelectorAll('div[role="button"]:not([data-fb-btn-checked="1"]), a[role="button"]:not([data-fb-btn-checked="1"])');
+    var buttons = (root || document).querySelectorAll('div[role="button"]:not([data-fb-btn-checked="1"]), a[role="button"]:not([data-fb-btn-checked="1"]), button:not([data-fb-btn-checked="1"]), a:not([data-fb-btn-checked="1"])');
+    var vh = window.innerHeight || 0;
     for (var i = 0; i < buttons.length; i++) {
       var btn = buttons[i];
       btn.setAttribute('data-fb-btn-checked', '1');
@@ -1332,9 +1333,24 @@ object MetaWebAdShieldScript {
           lower === 'mở ứng dụng' ||
           lower === 'open app' ||
           lower === 'dùng ứng dụng' ||
+          lower === 'tải ứng dụng' ||
+          lower === 'use app' ||
           (lower.indexOf('mở ứng d') === 0 && lower.length <= 24)) {
-        if (btn.offsetHeight > 0 && btn.offsetHeight <= 85 && btn.offsetWidth <= 260) {
+        if (btn.offsetHeight > 0 && btn.offsetHeight <= 96) {
           btn.setAttribute('data-fb-adfree-hidden', '1');
+          // Also hide enclosing sticky/fixed bottom upsell wrapper so no blank bar remains at bottom
+          var parent = btn.parentElement;
+          for (var depth = 0; parent && depth < 4; depth++, parent = parent.parentElement) {
+            if (parent === document.body || parent === document.documentElement) break;
+            if (parent.querySelector('input, textarea, [contenteditable="true"], [role="tablist"]')) break;
+            var pr = parent.getBoundingClientRect ? parent.getBoundingClientRect() : null;
+            if (pr && pr.height > 0 && pr.height <= 125 && vh > 0 && pr.bottom >= vh - 24) {
+              var pTxt = (parent.textContent || '').trim().toLowerCase();
+              if (pTxt.length <= 60) {
+                parent.setAttribute('data-fb-adfree-hidden', '1');
+              }
+            }
+          }
         }
       }
     }
@@ -1626,10 +1642,14 @@ object MetaWebAdShieldScript {
   function detectDarkBodyBackground() {
     try {
       if (!window.getComputedStyle) return false;
+      var topEl = document.elementFromPoint ? document.elementFromPoint(16, 16) : null;
       var candidates = [
+        topEl,
+        topEl && topEl.parentElement ? topEl.parentElement : null,
         document.querySelector('div[role="tablist"]'),
         document.getElementById('screen-root'),
-        document.body
+        document.body,
+        document.documentElement
       ];
       for (var i = 0; i < candidates.length; i++) {
         var target = candidates[i];
@@ -1643,6 +1663,9 @@ object MetaWebAdShieldScript {
           var lum = r * 0.299 + g * 0.587 + b * 0.114;
           return lum < 100;
         }
+      }
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        return true;
       }
     } catch (_) {}
     return false;
@@ -1873,6 +1896,7 @@ object MetaWebAdShieldScript {
     lastIncrementalPassMs = Date.now ? Date.now() : 0;
     syncStatusBarTheme();
     syncSmartHeader();
+    hideOpenAppUpsells(document);
     // Skip ALL heavy scans & idle DOM reads while a Comment sheet / Post Editor / Dialog is open so comments open instantaneously with zero freeze!
     var hasOpenDialog = isComposerOrDialogOpen();
     if (hasOpenDialog) {

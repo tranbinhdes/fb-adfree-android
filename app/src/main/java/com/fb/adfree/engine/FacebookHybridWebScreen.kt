@@ -233,7 +233,11 @@ fun FacebookHybridWebScreen(
     var menuVerticalOffsetPx by remember(uxPrefs.menuVerticalOffsetPx) {
         mutableFloatStateOf(uxPrefs.menuVerticalOffsetPx)
     }
-    var pageThemeHex by remember { mutableStateOf("#ffffff") }
+    val isSystemNightMode = remember(context) {
+        (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+    }
+    var pageThemeHex by remember { mutableStateOf(if (isSystemNightMode) "#242526" else "#ffffff") }
     val isDarkUi = remember(pageThemeHex) {
         val hex = pageThemeHex.lowercase()
         hex == "#000000" || hex == "#18191a" || hex == "#242526"
@@ -674,7 +678,7 @@ fun FacebookHybridWebScreen(
             else -> {
                 val wv = webViewRef
                 if (wv == null) {
-                    (context as? Activity)?.finish()
+                    (context as? Activity)?.moveTaskToBack(true)
                 } else {
                     wv.evaluateJavascript("window.__fbSmartBackHandler ? window.__fbSmartBackHandler() : 'Unhandled';") { rawResult ->
                         val res = rawResult?.trim()?.removeSurrounding("\"").orEmpty()
@@ -690,7 +694,8 @@ fun FacebookHybridWebScreen(
                                     else -> {
                                         val now = System.currentTimeMillis()
                                         if (now - lastBackToExitTimestampMs < 1800L) {
-                                            (context as? Activity)?.finish()
+                                            // Keep task & WebView state alive in background instead of destroying & reloading home
+                                            (context as? Activity)?.moveTaskToBack(true)
                                         } else {
                                             lastBackToExitTimestampMs = now
                                             Toast.makeText(context, "Nhấn Back lần nữa để thoát", Toast.LENGTH_SHORT).show()
